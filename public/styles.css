@@ -1,13 +1,15 @@
 :root {
-  --cream: #FFFFFF;
-  --cream-2: #F4F4F4;
-  --cream-3: #E5E5E5;
-  --ink: #000000;
-  --ink-2: #171717;
-  --ink-3: #555555;
-  --gold: #111111;
-  --danger: #111111;
-  --success: #111111;
+  --cream: #F2ECFF;
+  --cream-2: #F2ECFF;
+  --cream-3: #F2ECFF;
+
+  --ink: #351078;
+  --ink-2: #351078;
+  --ink-3: #351078;
+
+  --gold: #C6FF00;
+  --danger: #351078;
+  --success: #C6FF00;
 
   --radius-sm: 0.5rem;
   --radius-md: 1rem;
@@ -15,9 +17,9 @@
   --radius-xl: 2rem;
   --radius-pill: 100px;
 
-  --shadow-soft: 0 2px 24px rgba(0,0,0,0.07), 0 1px 4px rgba(0,0,0,0.05);
-  --shadow-card: 0 8px 48px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06);
-  --shadow-float: 0 24px 80px rgba(0,0,0,0.14), 0 4px 16px rgba(0,0,0,0.08);
+  --shadow-soft: 0 2px 24px rgba(53,16,120,0.07), 0 1px 4px rgba(53,16,120,0.05);
+  --shadow-card: 0 8px 48px rgba(53,16,120,0.10), 0 2px 8px rgba(53,16,120,0.06);
+  --shadow-float: 0 24px 80px rgba(53,16,120,0.14), 0 4px 16px rgba(53,16,120,0.08);
 
   --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
