@@ -702,14 +702,68 @@
     document.documentElement.setAttribute("data-theme", scheme);
   }
 
-  function showToast(text) {
-    var toast = document.getElementById("toast");
-    toast.textContent = text;
-    toast.classList.remove("hidden");
-    window.clearTimeout(showToast._t);
-    showToast._t = window.setTimeout(function () {
-      toast.classList.add("hidden");
-    }, 1800);
+  function showToast(text, type) {
+    var message = String(text || "Notification");
+    var kind = type || "info";
+
+    if (!showToast._gooeyPromise) {
+      var stylesheet = document.createElement("link");
+      stylesheet.rel = "stylesheet";
+      stylesheet.href = "https://cdn.jsdelivr.net/npm/gooey-toast@latest/styles.css";
+      document.head.appendChild(stylesheet);
+
+      showToast._gooeyPromise = import("https://esm.sh/gooey-toast@latest")
+        .then(function (module) {
+          module.mountToaster({
+            position: "top-center",
+            offset: { top: 70 },
+            options: {
+              duration: 2600,
+              timeoutIndicator: true,
+              roundness: 18
+            }
+          });
+
+          return module.toast;
+        })
+        .catch(function () {
+          return null;
+        });
+    }
+
+    showToast._gooeyPromise.then(function (toastApi) {
+      if (toastApi) {
+        var options = {
+          title: "Musify",
+          description: message,
+          duration: 2600,
+          timeoutIndicator: true
+        };
+
+        if (kind === "success") {
+          toastApi.success(options);
+        } else if (kind === "error") {
+          toastApi.error(options);
+        } else if (kind === "warning") {
+          toastApi.warning(options);
+        } else {
+          toastApi.info(options);
+        }
+
+        return;
+      }
+
+      var oldToast = document.getElementById("toast");
+      if (!oldToast) return;
+
+      oldToast.textContent = message;
+      oldToast.classList.remove("hidden");
+
+      window.clearTimeout(showToast._timer);
+      showToast._timer = window.setTimeout(function () {
+        oldToast.classList.add("hidden");
+      }, 2600);
+    });
   }
 
   function formatTime(seconds) {
