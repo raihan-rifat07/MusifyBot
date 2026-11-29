@@ -579,7 +579,7 @@ Every route below `/session` needs the token in the `X-Mini-Token` header or the
 | `PORT` | No | `10000` | Listening port |
 | `MINI_APP_PATH` | No | `/app` | Mini App route. Simple paths only (letters, digits, `-`, `_`, `/`), anything else falls back to the default |
 | `DOCS_PATH` | No | `/docs` | Docs page route. Same path rules as `MINI_APP_PATH` |
-| `MUSIC_API_BASE` | No | `https://musicapi-by-raihan.vercel.app` | Music API host |
+| `MUSIC_API_BASE` | No | `https://musicapiii.onrender.com` | Music API host |
 | `COOLDOWN_MS` | No | `3000` | Per-chat cooldown, `0` disables |
 | `MAX_CONCURRENT_DOWNLOADS` | No | `3` | Global download cap, minimum 1 |
 | `MAX_AUDIO_MB` | No | `20` | Largest file the bot will download. Telegram bots can upload up to 50 MB |
