@@ -115,6 +115,39 @@ function createMiniRouter(bot) {
     }
   });
 
+  router.get("/trending", rateLimited(searchLimiter), async function (req, res) {
+    try {
+      const result = await musicApi.discover();
+      if (!result.ok) {
+        res.status(502).json({ items: [], error: "upstream_unavailable" });
+        return;
+      }
+      res.json({ items: result.trending.map(serializeItem) });
+    } catch (err) {
+      console.error("[musicbot-mini] trending proxy failed", err.message);
+      res.status(500).json({ items: [], error: "trending_failed" });
+    }
+  });
+
+  router.get("/similar/:id", rateLimited(searchLimiter), async function (req, res) {
+    try {
+      const id = String(req.params.id || "").slice(0, 100);
+      if (!ID_PATTERN.test(id)) {
+        res.json({ items: [] });
+        return;
+      }
+      const result = await musicApi.recommendations(id);
+      if (!result.ok) {
+        res.status(502).json({ items: [], error: "upstream_unavailable" });
+        return;
+      }
+      res.json({ items: result.items.map(serializeItem) });
+    } catch (err) {
+      console.error("[musicbot-mini] similar proxy failed", err.message);
+      res.status(500).json({ items: [], error: "similar_failed" });
+    }
+  });
+
   router.get("/lyrics", async function (req, res) {
     try {
       const artistName = typeof req.query.artist === "string" ? req.query.artist.slice(0, 150) : "";

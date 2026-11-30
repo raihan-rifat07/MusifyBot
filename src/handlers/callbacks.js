@@ -112,6 +112,10 @@ async function handleCallbackQuery(bot, query) {
       await handleLyricsButton(bot, query);
       return;
     }
+    if (data === constants.CALLBACK.SIMILAR) {
+      await handleSimilarButton(bot, query);
+      return;
+    }
     if (data === constants.CALLBACK.DELETE) {
       await handleDeleteButton(bot, query);
       return;

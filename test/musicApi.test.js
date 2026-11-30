@@ -33,6 +33,41 @@ test("search returns the bare array as items", async function () {
   assert.equal(result.items.length, 1);
 });
 
+test("search reads the songs list from the MusicAPI object shape", async function () {
+  setRoutes({ match: function (u) { return u === "/api/search"; }, respond: async function () { return { data: { songs: [{ id: 1, name: "A" }], albums: [], artists: [], playlists: [], topQuery: [] } }; } });
+  const result = await musicApi.search("a");
+  assert.equal(result.ok, true);
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].name, "A");
+});
+
+test("discover returns trending, new releases and top artists", async function () {
+  setRoutes({ match: function (u) { return u === "/api/discover"; }, respond: async function () { return { data: { trending_songs: [{ id: 1 }], new_releases: [{ id: 2 }], top_artists: [{ id: 3 }] } }; } });
+  const result = await musicApi.discover();
+  assert.equal(result.ok, true);
+  assert.equal(result.trending.length, 1);
+  assert.equal(result.newReleases.length, 1);
+  assert.equal(result.topArtists.length, 1);
+});
+
+test("discover reports failure on network errors", async function () {
+  setRoutes({ match: function () { return true; }, respond: async function () { throw new Error("socket hang up"); } });
+  const result = await musicApi.discover();
+  assert.equal(result.ok, false);
+  assert.deepEqual(result.trending, []);
+});
+
+test("recommendations returns the array and the songs object shape", async function () {
+  setRoutes({ match: function (u) { return u.indexOf("/api/recommendations/") === 0; }, respond: async function () { return { data: [{ id: 7, name: "B" }] }; } });
+  const result = await musicApi.recommendations("1");
+  assert.equal(result.ok, true);
+  assert.equal(result.items.length, 1);
+  setRoutes({ match: function (u) { return u.indexOf("/api/recommendations/") === 0; }, respond: async function () { return { data: { songs: [{ id: 8 }] } }; } });
+  const shaped = await musicApi.recommendations("1");
+  assert.equal(shaped.items.length, 1);
+  assert.equal(shaped.items[0].id, 8);
+});
+
 test("search treats a non-array body as no results", async function () {
   setRoutes({ match: function () { return true; }, respond: async function () { return { data: { message: "nothing" } }; } });
   const result = await musicApi.search("a");

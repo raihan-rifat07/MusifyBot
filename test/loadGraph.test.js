@@ -110,7 +110,7 @@ test("the bot registers every command, message, callback and inline handler", fu
   const createBot = require("../src/bot");
   const bot = createBot();
   assert.equal(bot.options.webHook, false);
-  assert.equal(registrations.onText.length, 10);
+  assert.equal(registrations.onText.length, 12);
   const events = registrations.on.map(function (entry) {
     return entry.event;
   });
@@ -136,6 +136,14 @@ test("command patterns match exactly the intended messages", function () {
   assert.equal(matching("/play@MyBot shape of you"), 1);
   assert.equal(matching("/search shape of you"), 1);
   assert.equal(matching("/recent"), 1);
+  assert.equal(matching("/trending"), 1);
+  assert.equal(matching("/queue"), 1);
+  assert.equal(matching("/skip"), 1);
+  assert.equal(matching("/next"), 1);
+  assert.equal(matching("/stop"), 1);
+  assert.equal(matching("/ping"), 1);
+  assert.equal(matching("/trendingx"), 0);
+  assert.equal(matching("/queuex"), 0);
   assert.equal(matching("/lyrics Ed Sheeran - Perfect"), 1);
   assert.equal(matching("/app"), 1);
   assert.equal(matching("/broadcast hello everyone"), 1);

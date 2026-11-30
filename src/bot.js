@@ -48,6 +48,18 @@ function createBot() {
     return commands.handleRecent(bot, msg);
   }));
 
+  bot.onText(/^\/trending(?:@\S+)?\s*$/, guard(function (msg) {
+    return commands.handleTrending(bot, msg);
+  }));
+
+  bot.onText(/^\/(queue|skip|next|stop|ping)(?:@\S+)?\s*$/, guard(function (msg, match) {
+    const cmd = match[1];
+    if (cmd === "queue") return commands.handleQueue(bot, msg);
+    if (cmd === "skip" || cmd === "next") return commands.handleSkip(bot, msg);
+    if (cmd === "stop") return commands.handleStop(bot, msg);
+    return commands.handlePing(bot, msg);
+  }));
+
   bot.onText(/^\/lyrics(?:@\S+)?(?:\s+([\s\S]+))?$/, guard(function (msg, match) {
     return commands.handleLyrics(bot, msg, queryFrom(match));
   }));

@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#EFEAE3">
+<meta name="theme-color" content="#f7f9fc">
 <meta name="description" content="Discover, search and listen to your favorite music with Music Bot.">
 <title>Music Bot — Listen Different.</title>
 
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B0B0B'/%3E%3Cpath d='M21 6v14.5a3.5 3.5 0 1 1-2-3.15V9.5l-8 2v9.5a3.5 3.5 0 1 1-2-3.15V8l12-2z' fill='%23FE330A'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B0B0B'/%3E%3Cpath d='M21 6v14.5a3.5 3.5 0 1 1-2-3.15V9.5l-8 2v9.5a3.5 3.5 0 1 1-2-3.15V8l12-2z' fill='%232f66ff'/%3E%3C/svg%3E">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -119,6 +119,19 @@
           </span>
 
           <span class="tile-corner">01 / SEARCH</span>
+        </button>
+
+        <button class="tile" data-nav="trending">
+          <span class="tile-icon">
+            <re-icon icon="trending-up" size="26"></re-icon>
+          </span>
+
+          <span class="tile-text">
+            <span class="tile-label">Trending now</span>
+            <span class="tile-desc">Today's hottest tracks, fresh from the charts.</span>
+          </span>
+
+          <span class="tile-corner">02 / TRENDING</span>
         </button>
 
         <button class="tile" data-nav="library">
@@ -324,6 +337,29 @@
     </section>
 
   </main>
+
+  <nav class="fab-bar" id="fabBar" aria-label="Quick navigation">
+    <button class="fab-btn active" data-fab="home">
+      <re-icon icon="home" size="20"></re-icon>
+      <span>Home</span>
+    </button>
+    <button class="fab-btn" data-fab="search">
+      <re-icon icon="search" size="20"></re-icon>
+      <span>Search</span>
+    </button>
+    <button class="fab-btn" data-fab="trending">
+      <re-icon icon="trending-up" size="20"></re-icon>
+      <span>Trending</span>
+    </button>
+    <button class="fab-btn" data-fab="library">
+      <re-icon icon="library" size="20"></re-icon>
+      <span>Library</span>
+    </button>
+    <button class="fab-btn" data-fab="status">
+      <re-icon icon="activity" size="20"></re-icon>
+      <span>Status</span>
+    </button>
+  </nav>
 
   <div class="player-slot" id="playerSlot"></div>
 

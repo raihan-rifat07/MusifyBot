@@ -12,7 +12,13 @@ const WORD_TO_INTENT = new Map([
 
 const BARE_WORD_TO_INTENT = new Map([
   ["recent", constants.INTENT.RECENT],
-  ["history", constants.INTENT.RECENT]
+  ["history", constants.INTENT.RECENT],
+  ["trending", constants.INTENT.TRENDING],
+  ["queue", constants.INTENT.QUEUE],
+  ["skip", constants.INTENT.SKIP],
+  ["next", constants.INTENT.SKIP],
+  ["stop", constants.INTENT.STOP],
+  ["ping", constants.INTENT.PING]
 ]);
 
 function parsePlainCommand(text) {

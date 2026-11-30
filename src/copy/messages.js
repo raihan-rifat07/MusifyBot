@@ -10,6 +10,8 @@ function welcome(firstName) {
     "Just type a song name — no slash needed!",
     "▶️ play shape of you or p shape of you — plays it instantly",
     "🔍 search shape of you or find shape of you — shows a pick-list",
+    "🔥 trending — today's trending tracks",
+    "🎵 queue — your Up Next list",
     "🕘 recent — replay something you played before",
     "",
     "📋 Use /help to see all commands",
@@ -24,6 +26,11 @@ function help(botUsername) {
     "",
     "▶️ /play <song name> — Instantly downloads the best match",
     "🔍 /search <song name> — Shows a list of results to pick from",
+    "🔥 /trending — Today's trending tracks",
+    "🎵 /queue — Your Up Next list (add with /play, skip with /skip)",
+    "⏭ /skip — Play the next queued track",
+    "⏹ /stop — Clear the queue",
+    "📶 /ping — Bot + music API status",
     "🕘 /recent — Your last played tracks, ready to replay",
     "📝 /lyrics <artist> - <title> — Fetch lyrics",
     "📱 /app — Open the mini app",
@@ -33,6 +40,9 @@ function help(botUsername) {
     "💬 Shortcuts (no slash needed here):",
     "play <song> or p <song> — same as /play",
     "search <song> or find <song> — same as /search",
+    "trending — same as /trending",
+    "queue — same as /queue",
+    "skip or next — same as /skip",
     "recent or history — same as /recent"
   ];
   if (botUsername) {
@@ -126,6 +136,39 @@ function lyricsNotFound() {
   return "Couldn't find lyrics for that song. Double-check the artist and title.";
 }
 
+function trendingHeader(count) {
+  return "🔥 Trending now — " + count + " tracks\n\nTap a track to download it.";
+}
+
+function similarHeader(name) {
+  return "🎵 Similar to " + name + "\n\nTap a track to download it.";
+}
+
+function queueHeader(start, end, total) {
+  return [
+    "🎵 Up Next — your queue",
+    start + "-" + end + " of " + total,
+    "",
+    "Tap a track to play it, or /skip for the next one."
+  ].join("\n");
+}
+
+function queued(position, name) {
+  return "🎵 Queued at #" + position + ": " + name + "\nUse /queue to see Up Next, /skip to jump to it.";
+}
+
+function queueEmpty() {
+  return "🎵 Your Up Next queue is empty.\n\nUse /play <song> to add tracks, then /skip to jump to the next one.";
+}
+
+function queueCleared() {
+  return "⏹ Queue cleared.";
+}
+
+function pingResult(botMs, apiStatus) {
+  return "📶 Pong!\nBot: " + botMs + "ms\nMusic API: " + apiStatus;
+}
+
 function openingApp() {
   return "Opening the mini app.";
 }
@@ -173,6 +216,13 @@ module.exports = {
   missingQueryPlain,
   noPrefixHint,
   audioCaption,
+  trendingHeader,
+  similarHeader,
+  queueHeader,
+  queued,
+  queueEmpty,
+  queueCleared,
+  pingResult,
   audioUnavailable,
   lyricsHeader,
   noResults,

@@ -78,6 +78,11 @@ async function playTrack(bot, chatId, item) {
   const now = Date.now();
   const gate = evaluateGate(chatId, now);
   if (!gate.ok) {
+    if (gate.reason === "busy") {
+      sessions.queueTrack(chatId, track);
+      await sendSafely(bot, chatId, messages.queued(sessions.getQueue(chatId).length, track.name));
+      return;
+    }
     await denyDownload(bot, chatId, gate);
     return;
   }
@@ -103,7 +108,7 @@ async function playTrack(bot, chatId, item) {
         title: track.name,
         performer: track.artist,
         caption: messages.audioCaption(track.name, track.artist, track.duration),
-        reply_markup: { inline_keyboard: [[{ text: "📝 Lyrics", callback_data: constants.CALLBACK.LYRICS }]] }
+        reply_markup: { inline_keyboard: [[{ text: "📝 Lyrics", callback_data: constants.CALLBACK.LYRICS }, { text: "🎵 Similar", callback_data: constants.CALLBACK.SIMILAR }]] }
       },
       {
         filename: filename,
@@ -124,6 +129,13 @@ async function playTrack(bot, chatId, item) {
     stopChatAction();
     activeDownloads -= 1;
     sessions.unlock(chatId);
+  }
+  // Up Next: keep going through the queue on its own.
+  const next = sessions.shiftQueue(chatId);
+  if (next) {
+    playTrack(bot, chatId, next).catch(function (err) {
+      console.error("[musicbot] queued playback failed", err.message);
+    });
   }
 }
 

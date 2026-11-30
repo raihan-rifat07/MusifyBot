@@ -153,6 +153,10 @@ Tests: 139 in total.
 - Tap a row or reply with its number to download
 - Delete-list button that also clears the list from memory
 - Recent history with replay
+- Trending with `/trending` — today's tracks from the API's discover feed
+- Similar tracks: a Similar button under every sent track, powered by the API's recommendations
+- Up Next queue: if a download is already running, the next pick is queued instead of refused; `/queue` shows it, `/skip` plays the next one, `/stop` clears it
+- `/ping` reports bot latency and music API status
 - Inline mode for any chat
 - Lyrics by command or by the button under each track, correct for the message you tapped
 - Personalised welcome using the Telegram first name
@@ -161,8 +165,9 @@ Tests: 139 in total.
 
 **Mini App**
 
-- Brutalist design: thick black borders, hard offset shadows, one accent colour, rounded corners
+- Soft Sfile-style UI: light blue-grey background, white glass cards, soft blue accent, floating glass top header and a floating action bar (Home / Search / Trending / Library / Status)
 - Search, help with tap-to-copy commands, and a status view
+- Trending tile and mood chip load the real trending feed; a Similar button in the player loads tracks like the one playing; autoplay now uses real recommendations first
 - Live uptime and a truthful upstream health indicator
 
 **Docs page**
@@ -532,7 +537,7 @@ Behaviours layered on top:
 - If the first search result has no usable `id`, one diagnostic line listing the fields present is logged, which is the fastest way to confirm the `song.id` assumption
 - Upstream health (`ok`, `degraded`, `unknown`) is derived from the most recent call and shown in the Mini App
 
-To point the bot at a different host, set `MUSIC_API_BASE`. It must expose the same three endpoints and shapes.
+To point the bot at a different host, set `MUSIC_API_BASE`. It must expose these endpoints and shapes: `/api/search` (object with a `songs` list, or a bare array), `/api/lyrics`, `/api/download/<id>`, `/api/discover` (with `trending_songs`), and `/api/recommendations/<id>`.
 
 > [!WARNING]
 > Make sure your use of the music API, and of the content it serves, complies with that service's terms and with copyright law where you operate. This project relays whatever the configured API returns.

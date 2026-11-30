@@ -5,6 +5,8 @@ const play = require("./play");
 const search = require("./search");
 const recent = require("./recent");
 const lyrics = require("./lyrics");
+const trending = require("./trending");
+const queue = require("./queue");
 const admin = require("./admin");
 
 module.exports = {
@@ -15,6 +17,11 @@ module.exports = {
   handleSearch: search.handleSearch,
   handleRecent: recent.handleRecent,
   handleLyrics: lyrics.handleLyrics,
+  handleTrending: trending.handleTrending,
+  handleQueue: queue.handleQueue,
+  handleSkip: queue.handleSkip,
+  handleStop: queue.handleStop,
+  handlePing: queue.handlePing,
   handleBroadcast: admin.handleBroadcast,
   handleStats: admin.handleStats,
   handleBackup: admin.handleBackup,

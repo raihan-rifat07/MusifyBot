@@ -61,8 +61,29 @@ async function handlePlainMessage(bot, msg) {
       return;
     }
 
-    if (commandParser.parseBareCommand(text) === constants.INTENT.RECENT) {
+    const bare = commandParser.parseBareCommand(text);
+    if (bare === constants.INTENT.RECENT) {
       await commands.handleRecent(bot, msg);
+      return;
+    }
+    if (bare === constants.INTENT.TRENDING) {
+      await commands.handleTrending(bot, msg);
+      return;
+    }
+    if (bare === constants.INTENT.QUEUE) {
+      await commands.handleQueue(bot, msg);
+      return;
+    }
+    if (bare === constants.INTENT.SKIP) {
+      await commands.handleSkip(bot, msg);
+      return;
+    }
+    if (bare === constants.INTENT.STOP) {
+      await commands.handleStop(bot, msg);
+      return;
+    }
+    if (bare === constants.INTENT.PING) {
+      await commands.handlePing(bot, msg);
       return;
     }
 

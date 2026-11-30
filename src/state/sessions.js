@@ -8,6 +8,7 @@ let prunerHandle = null;
 function createSession(now) {
   return {
     activeList: null,
+    queue: [],
     lastTrack: null,
     awaitingIntent: null,
     recent: [],
@@ -28,6 +29,24 @@ function getSession(chatId) {
   }
   session.lastSeenAt = now;
   return session;
+}
+
+function getQueue(chatId) {
+  const session = getSession(chatId);
+  if (!Array.isArray(session.queue)) session.queue = [];
+  return session.queue;
+}
+
+function queueTrack(chatId, track) {
+  getQueue(chatId).push(track);
+}
+
+function shiftQueue(chatId) {
+  return getQueue(chatId).shift() || null;
+}
+
+function clearQueue(chatId) {
+  getSession(chatId).queue = [];
 }
 
 function setActiveList(chatId, list) {
@@ -154,6 +173,10 @@ function clearAll() {
 }
 
 module.exports = {
+  getQueue,
+  queueTrack,
+  shiftQueue,
+  clearQueue,
   getSession,
   setActiveList,
   getActiveList,

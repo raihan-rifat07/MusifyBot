@@ -30,6 +30,15 @@ function buildHeader(meta, page) {
   if (meta && meta.kind === constants.LIST_KIND.RECENT) {
     return messages.recentHeader(page.start, page.end, page.total);
   }
+  if (meta && meta.kind === constants.LIST_KIND.QUEUE) {
+    return messages.queueHeader(page.start, page.end, page.total);
+  }
+  if (meta && meta.kind === constants.LIST_KIND.TRENDING) {
+    return messages.trendingHeader(page.total);
+  }
+  if (meta && meta.kind === constants.LIST_KIND.SIMILAR) {
+    return messages.similarHeader(meta.seedName || "this track");
+  }
   return messages.searchHeader(meta.query, page.start, page.end, page.total);
 }
 

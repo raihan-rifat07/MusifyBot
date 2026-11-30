@@ -6,6 +6,11 @@
   var HELP_COMMANDS = [
     { command: "/play <query>", desc: "instantly downloads the best match" },
     { command: "/search <query>", desc: "shows a list of results to pick from" },
+    { command: "/trending", desc: "today's trending tracks" },
+    { command: "/queue", desc: "your Up Next list" },
+    { command: "/skip", desc: "play the next queued track" },
+    { command: "/stop", desc: "clear the queue" },
+    { command: "/ping", desc: "bot and music API status" },
     { command: "/recent", desc: "replay your recently played tracks" },
     { command: "/lyrics <artist> - <title>", desc: "get lyrics" },
     { command: "/app", desc: "open the mini app" },
@@ -56,7 +61,7 @@
   var autoplayBusy = false;
 
   var MOODS = [
-    { label: "Trending", query: "trending hits" },
+    { label: "Trending", action: "trending" },
     { label: "Romance", query: "romantic hindi songs" },
     { label: "Party", query: "party songs" },
     { label: "Chill and Lo-Fi", query: "lofi chill" },
@@ -460,6 +465,10 @@
       chip.className = "chip";
       chip.textContent = mood.label;
       chip.addEventListener("click", function () {
+        if (mood.action === "trending") {
+          loadTrending();
+          return;
+        }
         document.getElementById("searchInput").value = mood.query;
         runSearch();
       });
@@ -673,15 +682,24 @@
     var seed = player.item.artist || player.item.name;
     var token = player.token;
     try {
-      var res = await api("/search?q=" + encodeURIComponent(seed));
-      if (!res.ok || token !== player.token) return;
-      var data = await res.json();
+      var res = await api("/similar/" + encodeURIComponent(player.item.id));
+      var data = null;
+      if (res.ok) data = await res.json();
       var seen = {};
       lib.history.forEach(function (x) { seen[x.id] = true; });
       player.playlist.forEach(function (x) { seen[String(x.id)] = true; });
-      var fresh = (Array.isArray(data.items) ? data.items : []).filter(function (x) {
+      var fresh = (data && Array.isArray(data.items) ? data.items : []).filter(function (x) {
         return x && x.id && !seen[String(x.id)];
       }).slice(0, RESULT_LIMIT);
+      if (fresh.length === 0) {
+        var fallback = await api("/search?q=" + encodeURIComponent(seed));
+        if (!fallback.ok || token !== player.token) return;
+        var fallbackData = await fallback.json();
+        fresh = (Array.isArray(fallbackData.items) ? fallbackData.items : []).filter(function (x) {
+          return x && x.id && !seen[String(x.id)];
+        }).slice(0, RESULT_LIMIT);
+      }
+      if (token !== player.token) return;
       if (fresh.length === 0) return;
       lastResults = fresh;
       sharedInfo = null;
@@ -775,6 +793,13 @@
     return m + ":" + (s < 10 ? "0" : "") + s;
   }
 
+  function setFabActive(viewName) {
+    var buttons = document.querySelectorAll("[data-fab]");
+    buttons.forEach(function (btn) {
+      btn.classList.toggle("active", btn.getAttribute("data-fab") === viewName);
+    });
+  }
+
   function navigate(viewName) {
     var views = document.querySelectorAll(".view");
     for (var i = 0; i < views.length; i++) {
@@ -792,6 +817,7 @@
       backBar.classList.remove("hidden");
     }
 
+    setFabActive(viewName);
     if (viewName === "help") renderHelp();
     if (viewName === "status") refreshStatus();
 
@@ -1127,6 +1153,7 @@
           '<button class="pill" id="pillSend" aria-label="Send to chat">' + ICONS.send + '<span>Send</span></button>' +
           '<button class="pill" id="pillShare" aria-label="Share">' + ICONS.share + '<span>Share</span></button>' +
           '<button class="pill" id="pillAuto" aria-label="Autoplay">' + ICONS.auto + '<span>Auto</span></button>' +
+          '<button class="pill" id="pillSimilar" aria-label="Similar tracks">' + ICONS.note + '<span>Similar</span></button>' +
         '</div>' +
       '</div>';
 
@@ -1159,6 +1186,9 @@
     el.querySelector("#pillSend").addEventListener("click", function () { sendToChat(player.item); });
     el.querySelector("#pillShare").addEventListener("click", function () {
       if (player.item) shareItems(player.item.name || "a song", [player.item]);
+    });
+    el.querySelector("#pillSimilar").addEventListener("click", function () {
+      loadSimilar(player.item);
     });
     player.dom.pillAuto.addEventListener("click", function () {
       player.autoplay = !player.autoplay;
@@ -1508,6 +1538,65 @@
     }
   }
 
+  async function loadTrending() {
+    sharedInfo = null;
+    currentTab = "results";
+    openPlaylistId = null;
+    renderTabs();
+    renderSharedBanner();
+    renderSkeleton();
+    navigate("search");
+    setFabActive("trending");
+    try {
+      var res = await api("/trending");
+      if (!res.ok) {
+        showToast(res.status === 401 ? "Open this app from Telegram" : "Trending unavailable");
+        lastResults = [];
+        showTab();
+        return;
+      }
+      var data = await res.json();
+      var found = Array.isArray(data.items) ? data.items.slice(0, RESULT_LIMIT) : [];
+      lastResults = found;
+      showTab();
+      prepareTracks(found);
+    } catch (_) {
+      showToast("Trending failed");
+      lastResults = [];
+      showTab();
+    }
+  }
+
+  async function loadSimilar(item) {
+    if (!item || !item.id) return;
+    sharedInfo = null;
+    currentTab = "results";
+    openPlaylistId = null;
+    renderTabs();
+    renderSharedBanner();
+    renderSkeleton();
+    navigate("search");
+    try {
+      var res = await api("/similar/" + encodeURIComponent(item.id));
+      if (!res.ok) {
+        showToast("Similar tracks unavailable");
+        lastResults = [];
+        showTab();
+        return;
+      }
+      var data = await res.json();
+      var found = Array.isArray(data.items) ? data.items.slice(0, RESULT_LIMIT) : [];
+      lastResults = found;
+      showTab();
+      prepareTracks(found);
+      if (found.length > 0) showToast("Similar to " + (item.name || "this track"));
+    } catch (_) {
+      showToast("Similar tracks failed");
+      lastResults = [];
+      showTab();
+    }
+  }
+
   async function refreshStatus() {
     try {
       var res = await fetch("/api/status");
@@ -1554,6 +1643,27 @@
         if (target === "library") {
           navigate("search");
           setTab("liked");
+          return;
+        }
+        if (target === "trending") {
+          loadTrending();
+          return;
+        }
+        navigate(target);
+      });
+    });
+
+    var fabButtons = document.querySelectorAll("[data-fab]");
+    fabButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var target = btn.getAttribute("data-fab");
+        if (target === "library") {
+          navigate("search");
+          setTab("liked");
+          return;
+        }
+        if (target === "trending") {
+          loadTrending();
           return;
         }
         navigate(target);

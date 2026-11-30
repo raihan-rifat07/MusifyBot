@@ -5,7 +5,14 @@ const config = require("../config");
 
 const http = axios.create({
   baseURL: config.apiBase,
-  timeout: 15000
+  timeout: 30000
+});
+
+// discover / recommendations fan out to several JioSaavn calls upstream,
+// so they can take much longer than a plain search (cold starts included).
+const longHttp = axios.create({
+  baseURL: config.apiBase,
+  timeout: 60000
 });
 
 const health = { lastOkAt: 0, lastErrorAt: 0, lastOutcome: null };
@@ -38,11 +45,19 @@ function getHealth() {
   };
 }
 
+function extractSongs(data) {
+  // MusicAPI /api/search returns an object { songs: [...], albums, artists,
+  // playlists, topQuery } — older upstreams returned a bare array. Accept both.
+  if (Array.isArray(data)) return data;
+  if (data && Array.isArray(data.songs)) return data.songs;
+  return [];
+}
+
 async function search(query) {
   try {
     const res = await http.get("/api/search", { params: { query: query } });
     markOk();
-    return { ok: true, items: Array.isArray(res.data) ? res.data : [] };
+    return { ok: true, items: extractSongs(res.data) };
   } catch (err) {
     if (err && err.response && err.response.status === 404) {
       markOk();
@@ -50,6 +65,37 @@ async function search(query) {
     }
     markFailure(err);
     console.error("[musicbot] search failed", err.message);
+    return { ok: false, items: [] };
+  }
+}
+
+async function discover() {
+  try {
+    const res = await longHttp.get("/api/discover");
+    markOk();
+    const data = res.data || {};
+    return {
+      ok: true,
+      trending: Array.isArray(data.trending_songs) ? data.trending_songs : [],
+      newReleases: Array.isArray(data.new_releases) ? data.new_releases : [],
+      topArtists: Array.isArray(data.top_artists) ? data.top_artists : []
+    };
+  } catch (err) {
+    markFailure(err);
+    console.error("[musicbot] discover failed", err.message);
+    return { ok: false, trending: [], newReleases: [], topArtists: [] };
+  }
+}
+
+async function recommendations(trackId) {
+  try {
+    const res = await longHttp.get("/api/recommendations/" + encodeURIComponent(trackId));
+    markOk();
+    const data = res.data;
+    return { ok: true, items: Array.isArray(data) ? data : (data && Array.isArray(data.songs) ? data.songs : []) };
+  } catch (err) {
+    markFailure(err);
+    console.error("[musicbot] recommendations failed", err.message);
     return { ok: false, items: [] };
   }
 }
@@ -101,6 +147,8 @@ async function downloadAudioBuffer(songId) {
 
 module.exports = {
   search,
+  discover,
+  recommendations,
   lyrics,
   buildDownloadUrl,
   downloadAudioBuffer,
