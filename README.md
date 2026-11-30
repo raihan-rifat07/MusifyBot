@@ -2,7 +2,7 @@
 
 # Music Bot for Telegram
 
-**Type a song name and get the track back. Play instantly, pick from a list, replay what you played before, or search from any chat with inline mode. Includes a brutalist Mini App and a public docs page.**
+**Type a song name and get the track back. Play instantly, pick from a list, replay what you played before, or search from any chat with inline mode. Includes a soft Mini App with trending and similar tracks, and a public docs page.**
 
 [Release notes](#release-notes) · [Features](#features) · [User experience](#user-experience-guide) · [How it works](#how-it-works) · [Setup](#local-development) · [Deploy](#render-deployment) · [Telegram setup](#telegram-setup) · [Troubleshooting](#troubleshooting)
 
@@ -16,16 +16,26 @@
 
 ---
 
+## Mini App screenshots
+
+Mini App (v2.2.0) — soft Sfile-style UI with a floating glass header and floating action bar. Covers load straight from the music API; if a cover fails to load the card falls back to a letter tile.
+
+| Home | Trending |
+|---|---|
+| ![Home](docs/screenshots/01-home.png) | ![Trending](docs/screenshots/02-trending.png) |
+| Player | Similar |
+| ![Player](docs/screenshots/03-player.png) | ![Similar](docs/screenshots/04-similar.png) |
+
 ## At a glance
 
 | | |
 |---|---|
 | **What it is** | A webhook-based Telegram bot plus a Mini App and docs page, served by one Express process |
-| **Music source** | Three endpoints of one music API: search, lyrics, download (see [Music API contract](#music-api-contract)) |
+| **Music source** | Five endpoints of one music API: search, lyrics, download, discover (trending), recommendations (similar) — see [Music API contract](#music-api-contract) |
 | **State** | In memory only. No database. Recent history and lists reset on restart |
 | **Runtime** | Node.js 18+, CommonJS, no build step |
 | **Deploy target** | Render (Docker or Blueprint), works on any host that can run Node and expose HTTPS |
-| **Tests** | 94 tests with the built-in `node:test` runner, no test dependencies |
+| **Tests** | 143 tests with the built-in `node:test` runner, no test dependencies |
 
 > [!IMPORTANT]
 > `song.id` from the search response is assumed to be the same ID the download endpoint expects. This was traced from a working reference module and could not be verified against the live API from the build environment. If audio never arrives after you tap a result, start with [Troubleshooting #3](#troubleshooting).
@@ -253,15 +263,22 @@ You:          tap one, Telegram sends it to that chat
 
 ## Screenshots
 
-Add your own captures under these paths and reference them here:
+Mini App captures (see [Mini App screenshots](#mini-app-screenshots)):
+
+```text
+docs/screenshots/01-home.png
+docs/screenshots/02-trending.png
+docs/screenshots/03-player.png
+docs/screenshots/04-similar.png
+```
+
+Chat captures — add your own under these paths and reference them here:
 
 ```text
 docs/screenshots/chat-play.png
 docs/screenshots/chat-search-list.png
 docs/screenshots/chat-recent.png
 docs/screenshots/inline-mode.png
-docs/screenshots/miniapp-home.png
-docs/screenshots/docs-page.png
 ```
 
 ## How it works
