@@ -14,6 +14,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;0,900;1,400;1,700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/sileo-toast.css">
+<link rel="stylesheet" href="/gooey-search-tabs.css">
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://unpkg.com/reicon/cdn/reicon.js"></script>
@@ -205,22 +207,7 @@
         </p>
       </div>
 
-      <div class="field-shell">
-        <div class="field-core">
-          <input
-            type="text"
-            id="searchInput"
-            class="field-input"
-            placeholder="What do you want to hear?"
-            autocomplete="off"
-          >
-
-          <button class="btn-primary" id="searchButton">
-            <re-icon icon="search" size="15"></re-icon>
-            Search tracks
-          </button>
-        </div>
-      </div>
+      <div id="gooeySearch" class="gooey-search-host"></div>
 
       <div class="search-caption">
         <span>QUICK DISCOVERY</span>
@@ -374,6 +361,8 @@
 
 </div>
 
+<script src="/sileo-toast.js"></script>
+<script src="/gooey-search-tabs.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

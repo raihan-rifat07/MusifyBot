@@ -59,6 +59,8 @@
   var openPlaylistId = null;
   var sharedInfo = null;
   var autoplayBusy = false;
+  var toastSeq = 0;
+  var gooeySearch = null;
 
   var MOODS = [
     { label: "Trending", action: "trending" },
@@ -196,7 +198,7 @@
   function toggleLike(item) {
     if (!item || !item.id) return;
     if (auth.guest) {
-      showToast("Open from Telegram to save songs");
+      showToast("Open from Telegram to save songs", "warning");
       return;
     }
     var id = String(item.id);
@@ -206,7 +208,7 @@
     } else {
       lib.likes.unshift(compactItem(item));
       lib.likes = lib.likes.slice(0, 200);
-      showToast("Added to Liked");
+      showToast("Added to Liked", "success");
     }
     scheduleLibrarySave();
     updateLikeButton();
@@ -241,15 +243,15 @@
   function createPlaylist(name, firstItem) {
     var clean = (name || "").trim().slice(0, 40);
     if (!clean) {
-      showToast("Give the playlist a name");
+      showToast("Give the playlist a name", "warning");
       return null;
     }
     if (auth.guest) {
-      showToast("Open from Telegram to save playlists");
+      showToast("Open from Telegram to save playlists", "warning");
       return null;
     }
     if (lib.playlists.length >= 20) {
-      showToast("Playlist limit reached");
+      showToast("Playlist limit reached", "warning");
       return null;
     }
     var playlist = { id: makeId(), name: clean, items: firstItem ? [compactItem(firstItem)] : [] };
@@ -333,7 +335,7 @@
         body.appendChild(buildNameForm("New playlist name", "Create", function (value) {
           var created = createPlaylist(value, item);
           if (created) {
-            showToast("Saved to " + created.name);
+            showToast("Saved to " + created.name, "success");
             closeSheet();
           }
         }));
@@ -354,7 +356,7 @@
               playlist.items = playlist.items.filter(function (x) { return x.id !== String(item.id); });
             } else {
               if (playlist.items.length >= 100) {
-                showToast("Playlist is full");
+                showToast("Playlist is full", "warning");
                 return;
               }
               playlist.items.push(compactItem(item));
@@ -402,37 +404,37 @@
     try {
       var res = await api("/send", { method: "POST", body: compactItem(item) });
       if (res.ok) {
-        showToast("Sent to your chat");
+        showToast("Sent to your chat", "success");
       } else if (res.status === 409) {
-        showToast("Start the bot in chat first");
+        showToast("Start the bot in chat first", "warning");
       } else if (res.status === 429) {
-        showToast("Too fast, try again in a minute");
+        showToast("Too fast, try again in a minute", "warning");
       } else if (res.status === 403) {
-        showToast("Open from Telegram to use this");
+        showToast("Open from Telegram to use this", "warning");
       } else if (res.status === 413) {
-        showToast("File is too large to send");
+        showToast("File is too large to send", "warning");
       } else {
-        showToast("Could not send the track");
+        showToast("Could not send the track", "error");
       }
     } catch (_) {
-      showToast("Could not send the track");
+      showToast("Could not send the track", "error");
     }
   }
 
   async function shareItems(name, items) {
     if (!items || items.length === 0) {
-      showToast("Nothing to share");
+      showToast("Nothing to share", "warning");
       return;
     }
     try {
       var res = await api("/share", { method: "POST", body: { name: name, items: items.map(compactItem) } });
       if (!res.ok) {
-        showToast(res.status === 403 ? "Open from Telegram to share" : "Could not create link");
+        showToast(res.status === 403 ? "Open from Telegram to share" : "Could not create link", res.status === 403 ? "warning" : "error");
         return;
       }
       var data = await res.json();
       if (!data.link) {
-        showToast("Share link is not available");
+        showToast("Share link is not available", "warning");
         return;
       }
       var text = "Listen on Musify: " + name;
@@ -446,12 +448,12 @@
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(data.link);
-        showToast("Link copied");
+        showToast("Link copied", "success");
         return;
       }
       showToast(data.link);
     } catch (_) {
-      showToast("Could not share");
+      showToast("Could not share", "error");
     }
   }
 
@@ -469,16 +471,60 @@
           loadTrending();
           return;
         }
-        document.getElementById("searchInput").value = mood.query;
+        if (gooeySearch) gooeySearch.setValue(mood.query);
+        else {
+          var moodInput = document.getElementById("searchInput");
+          if (moodInput) moodInput.value = mood.query;
+        }
         runSearch();
       });
       host.appendChild(chip);
     });
   }
 
+  function gooeyTabDefs() {
+    return TABS.map(function (tab) {
+      var count = tab.key === "liked" ? lib.likes.length : tab.key === "playlists" ? lib.playlists.length : 0;
+      return { label: tab.label + (count > 0 ? " " + count : ""), value: tab.key };
+    });
+  }
+
+  function mountGooeySearch() {
+    var host = document.getElementById("gooeySearch");
+    if (!host || gooeySearch || !window.GooeySearchTabs) return;
+    gooeySearch = GooeySearchTabs.mount("#gooeySearch", {
+      tabs: gooeyTabDefs(),
+      placeholder: "What do you want to hear?",
+      preset: "smooth",
+      gooey: true,
+      gooeyIntensity: 0.5,
+      theme: "light",
+      searchPosition: "left",
+      defaultActiveTab: currentTab,
+      onSearch: function (value) { runSearch(value); },
+      onTabChange: function (value) { setTab(value); }
+    });
+    // The bar's magnifier is labelled "Search" once expanded: tapping it
+    // submits, like the old Search button did (Enter also submits).
+    var trigger = host.querySelector(".gooey-search-tabs-trigger");
+    if (trigger) {
+      trigger.addEventListener("click", function () {
+        if (gooeySearch && gooeySearch.isExpanded()) runSearch();
+      });
+    }
+    renderTabs();
+  }
+
   function renderTabs() {
     var host = document.getElementById("libTabs");
+    if (gooeySearch) {
+      gooeySearch.setTabs(gooeyTabDefs());
+      gooeySearch.setActiveTab(currentTab);
+      if (host) host.classList.add("hidden");
+      return;
+    }
     if (!host) return;
+    host.classList.remove("hidden");
     host.innerHTML = "";
     TABS.forEach(function (tab) {
       var button = document.createElement("button");
@@ -522,7 +568,7 @@
       playlist.items = sharedInfo.items.slice(0, 100).map(compactItem);
       scheduleLibrarySave();
       renderTabs();
-      showToast("Playlist saved");
+      showToast("Playlist saved", "success");
     });
     host.appendChild(label);
     host.appendChild(save);
@@ -560,7 +606,7 @@
       scheduleLibrarySave();
       renderTabs();
       showTab();
-      showToast("Playlist deleted");
+      showToast("Playlist deleted", "success");
     });
     bar.appendChild(back);
     bar.appendChild(title);
@@ -661,7 +707,7 @@
     try {
       var res = await api("/share/" + code);
       if (!res.ok) {
-        showToast("This shared link has expired");
+        showToast("This shared link has expired", "warning");
         return;
       }
       var data = await res.json();
@@ -672,7 +718,7 @@
       renderTabs();
       showTab();
     } catch (_) {
-      showToast("Could not open the shared link");
+      showToast("Could not open the shared link", "error");
     }
   }
 
@@ -725,64 +771,31 @@
     var message = String(text || "Notification");
     var kind = type || "info";
 
-    if (!showToast._gooeyPromise) {
-      var stylesheet = document.createElement("link");
-      stylesheet.rel = "stylesheet";
-      stylesheet.href = "https://cdn.jsdelivr.net/npm/gooey-toast@latest/styles.css";
-      document.head.appendChild(stylesheet);
-
-      showToast._gooeyPromise = import("https://esm.sh/gooey-toast@latest")
-        .then(function (module) {
-          module.mountToaster({
-            position: "top-center",
-            offset: { top: 70 },
-            options: {
-              duration: 2600,
-              timeoutIndicator: true,
-              roundness: 18
-            }
-          });
-
-          return module.toast;
-        })
-        .catch(function () {
-          return null;
-        });
+    if (window.sileo) {
+      var opts = {
+        title: "Musify",
+        description: message,
+        duration: 2600,
+        // sileo defaults every toast id to 'sileo-default' (second call would
+        // update the first instead of stacking) — always pass a unique id.
+        id: "musify-" + Date.now() + "-" + (++toastSeq)
+      };
+      if (kind === "success") sileo.success(opts);
+      else if (kind === "error") sileo.error(opts);
+      else if (kind === "warning") sileo.warning(opts);
+      else sileo.info(opts);
+      return;
     }
 
-    showToast._gooeyPromise.then(function (toastApi) {
-      if (toastApi) {
-        var options = {
-          title: "Musify",
-          description: message,
-          duration: 2600,
-          timeoutIndicator: true
-        };
-
-        if (kind === "success") {
-          toastApi.success(options);
-        } else if (kind === "error") {
-          toastApi.error(options);
-        } else if (kind === "warning") {
-          toastApi.warning(options);
-        } else {
-          toastApi.info(options);
-        }
-
-        return;
-      }
-
-      var oldToast = document.getElementById("toast");
-      if (!oldToast) return;
-
-      oldToast.textContent = message;
-      oldToast.classList.remove("hidden");
-
-      window.clearTimeout(showToast._timer);
-      showToast._timer = window.setTimeout(function () {
-        oldToast.classList.add("hidden");
-      }, 2600);
-    });
+    // Fallback if sileo failed to load: the legacy in-page toast.
+    var oldToast = document.getElementById("toast");
+    if (!oldToast) return;
+    oldToast.textContent = message;
+    oldToast.classList.remove("hidden");
+    window.clearTimeout(showToast._timer);
+    showToast._timer = window.setTimeout(function () {
+      oldToast.classList.add("hidden");
+    }, 2600);
   }
 
   function formatTime(seconds) {
@@ -822,8 +835,10 @@
     if (viewName === "status") refreshStatus();
 
     if (viewName === "search") {
-      var input = document.getElementById("searchInput");
-      window.setTimeout(function () { input.focus(); }, 300);
+      // Lazy mount: the bar measures its own width, so mount only once the
+      // search view is visible (it starts hidden). Do NOT auto-expand: the
+      // collapsed bar is how the tabs stay visible (expanding covers them).
+      mountGooeySearch();
     }
 
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -856,12 +871,12 @@
         var plain = item.command.split(" ")[0];
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(plain).then(function () {
-            showToast("Copied " + plain);
+            showToast("Copied " + plain, "success");
           }).catch(function () {
-            showToast("Couldn't copy");
+            showToast("Couldn't copy", "error");
           });
         } else {
-          showToast("Copy not supported");
+          showToast("Copy not supported", "warning");
         }
       });
 
@@ -980,7 +995,7 @@
 
   function downloadTrack(item) {
     if (!item || !item.id) {
-      showToast("Not downloadable");
+      showToast("Not downloadable", "error");
       return;
     }
     var fileName = ((item.artist ? item.artist + " - " : "") + (item.name || "track")).replace(/[\\/:*?"<>|]/g, "").trim().slice(0, 80) + ".mp3";
@@ -989,7 +1004,7 @@
     if (tg && typeof tg.downloadFile === "function" && (typeof tg.isVersionAtLeast !== "function" || tg.isVersionAtLeast("8.0"))) {
       try {
         tg.downloadFile({ url: url, file_name: fileName }, function (accepted) {
-          showToast(accepted ? "Download started" : "Download cancelled");
+          showToast(accepted ? "Download started" : "Download cancelled", accepted ? "success" : "warning");
         });
         return;
       } catch (_) {}
@@ -1007,7 +1022,7 @@
     document.body.appendChild(a);
     a.click();
     a.remove();
-    showToast("Download started");
+    showToast("Download started", "success");
   }
 
   function applyCardState(shell, state) {
@@ -1350,7 +1365,7 @@
     if (index < 0 || index >= player.playlist.length) return;
     var item = player.playlist[index];
     if (!item || !item.id) {
-      showToast("Not playable");
+      showToast("Not playable", "error");
       return;
     }
 
@@ -1433,7 +1448,7 @@
         if (token !== player.token) return;
         setLoading(false);
         updatePlayButtons();
-        showToast("Playback failed");
+        showToast("Playback failed", "error");
       });
 
       if (autoplay !== false) {
@@ -1449,7 +1464,7 @@
       if (token !== player.token) return;
       setLoading(false);
       if (player.dom) player.dom.root.classList.remove("playing");
-      showToast("Couldn't load this track");
+      showToast("Couldn't load this track", "error");
     }
   }
 
@@ -1457,7 +1472,7 @@
     if (!player.audio) return;
     if (player.audio.paused) {
       player.audio.play().catch(function () {
-        showToast("Playback failed");
+        showToast("Playback failed", "error");
       });
     } else {
       player.audio.pause();
@@ -1500,10 +1515,12 @@
     playIndex(index);
   }
 
-  async function runSearch() {
+  async function runSearch(query) {
     var input = document.getElementById("searchInput");
-    var query = input.value.trim();
-    if (!query) return;
+    var q = typeof query === "string" ? query : (gooeySearch ? gooeySearch.getValue() : (input ? input.value : ""));
+    q = q.trim();
+    if (!q) return;
+    query = q;
 
     sharedInfo = null;
     currentTab = "results";
@@ -1515,12 +1532,12 @@
     try {
       var res = await api("/search?q=" + encodeURIComponent(query));
       if (res.status === 429) {
-        showToast("Too many searches, slow down");
+        showToast("Too many searches, slow down", "warning");
         showTab();
         return;
       }
       if (!res.ok) {
-        showToast(res.status === 401 ? "Open this app from Telegram" : "Music service unavailable");
+        showToast(res.status === 401 ? "Open this app from Telegram" : "Music service unavailable", res.status === 401 ? "warning" : "error");
         prepareRun++;
         lastResults = [];
         showTab();
@@ -1532,7 +1549,7 @@
       showTab();
       prepareTracks(found);
     } catch (err) {
-      showToast("Search failed");
+      showToast("Search failed", "error");
       lastResults = [];
       showTab();
     }
@@ -1550,7 +1567,7 @@
     try {
       var res = await api("/trending");
       if (!res.ok) {
-        showToast(res.status === 401 ? "Open this app from Telegram" : "Trending unavailable");
+        showToast(res.status === 401 ? "Open this app from Telegram" : "Trending unavailable", res.status === 401 ? "warning" : "error");
         lastResults = [];
         showTab();
         return;
@@ -1561,7 +1578,7 @@
       showTab();
       prepareTracks(found);
     } catch (_) {
-      showToast("Trending failed");
+      showToast("Trending failed", "error");
       lastResults = [];
       showTab();
     }
@@ -1579,7 +1596,7 @@
     try {
       var res = await api("/similar/" + encodeURIComponent(item.id));
       if (!res.ok) {
-        showToast("Similar tracks unavailable");
+        showToast("Similar tracks unavailable", "error");
         lastResults = [];
         showTab();
         return;
@@ -1591,7 +1608,7 @@
       prepareTracks(found);
       if (found.length > 0) showToast("Similar to " + (item.name || "this track"));
     } catch (_) {
-      showToast("Similar tracks failed");
+      showToast("Similar tracks failed", "error");
       lastResults = [];
       showTab();
     }
@@ -1674,10 +1691,8 @@
       navigate("home");
     });
 
-    document.getElementById("searchButton").addEventListener("click", runSearch);
-    document.getElementById("searchInput").addEventListener("keydown", function (e) {
-      if (e.key === "Enter") runSearch();
-    });
+    // Search submit lives in the gooey bar now (Enter / magnifier tap ->
+    // onSearch -> runSearch); no #searchButton / #searchInput any more.
   }
 
   function init() {
@@ -1686,6 +1701,9 @@
       tg.expand();
     }
     applyTheme();
+    if (window.sileo) {
+      sileo.init({ position: "top-center", offset: { top: 70 }, theme: "light", duration: 2600 });
+    }
     loadPrefs();
     wireNav();
     renderMoods();

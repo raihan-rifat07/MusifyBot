@@ -1822,3 +1822,22 @@ re-icon svg {
     transition-duration: .01ms !important;
   }
 }
+
+/* Gooey search tabs (Mini App search view) — themed to the app palette. */
+.gooey-search-host { margin-bottom: 1.4rem; }
+.gooey-search-host .gooey-search-tabs-wrapper {
+  --gst-bg: #ffffff;
+  --gst-text: #1d2433;
+  --gst-input-text: #10131a;
+  --gst-placeholder: #99918a;
+  --gst-shadow: 0 4px 16px rgba(16,19,26,.06), 0 1px 3px rgba(16,19,26,.05);
+  --gst-hover: rgba(16,19,26,.05);
+  --gst-focus-ring: #2f66ff;
+  --gst-tab-indicator-bg: rgba(47,102,255,.12);
+  --gst-tab-active-text: #2f66ff;
+  --gst-bridge-bg: #ffffff;
+  font-family: 'DM Sans', system-ui, sans-serif;
+}
+/* The old library tab-row is the fallback when the gooey bar fails to load;
+   it is hidden once the gooey tabs take over. */
+.tab-row.hidden { display: none; }
