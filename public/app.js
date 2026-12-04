@@ -17,7 +17,7 @@
     { command: "/help", desc: "show the command list" }
   ];
 
-  
+
   var ICONS = {
     play: '<re-icon class="icon-play" icon="play" size="16"></re-icon>',
     pause: '<re-icon class="icon-pause" icon="pause" size="16"></re-icon>',
