@@ -63,7 +63,7 @@ Mini App (v2.2.0) — soft UI with a floating glass header and floating action b
 
 ## Overview
 
-**MusifyBot** is a Telegram bot plus a Mini App and a public docs page, all served by one Express process on Node 18+ with no build step and no database. It talks to one music API (`MUSIC_API_BASE`, default `https://musicapiii.onrender.com`) for search, lyrics, download, trending, and recommendations, and delivers audio to the chat as a named buffer with real title, performer, and an `Artist - Title` filename.
+**MusifyBot** is a Telegram bot plus a Mini App and a public docs page, all served by one Express process on Node 18+ with no build step and no database. It talks to one music API (`MUSIC_API_BASE`, default `https://musicapi-raihanrifat007.vercel.app`) for search, lyrics, download, trending, and recommendations, and delivers audio to the chat as a named buffer with real title, performer, and an `Artist - Title` filename.
 
 ### Project Highlights
 
@@ -387,7 +387,7 @@ To point the bot at a different host, set `MUSIC_API_BASE`. It must expose the e
 | `PORT` | No | `10000` | Listening port |
 | `MINI_APP_PATH` | No | `/app` | Mini App route. Simple paths only (letters, digits, `-`, `_`, `/`), anything else falls back to the default |
 | `DOCS_PATH` | No | `/docs` | Docs page route. Same path rules as `MINI_APP_PATH` |
-| `MUSIC_API_BASE` | No | `https://musicapiii.onrender.com` | Music API host |
+| `MUSIC_API_BASE` | No | `https://musicapi-raihanrifat007.vercel.app` | Music API host |
 | `COOLDOWN_MS` | No | `3000` | Per-chat cooldown, `0` disables |
 | `MAX_CONCURRENT_DOWNLOADS` | No | `3` | Global download cap, minimum 1 |
 | `MAX_AUDIO_MB` | No | `20` | Largest file the bot will download. Telegram bots can upload up to 50 MB |
