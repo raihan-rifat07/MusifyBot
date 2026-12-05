@@ -1,72 +1,57 @@
-<div align="center">
+<!-- ==================== HEADER ==================== -->
 
-![MusifyBot banner](docs/banner.png)
+<p align="center">
+  <img src="docs/banner.png" alt="MusifyBot banner" width="640">
+</p>
 
-# MusifyBot
+<h1 align="center">MusifyBot</h1>
 
-**Type a song name and get the track back.**
+<p align="center">
+  <strong>Type a song name and get the track back.</strong>
+</p>
 
-A webhook-based Telegram bot with a Mini App. Instant play, pick-list search, recent history, inline mode, lyrics, trending, and a library — served by one Express process, with no database.
+<p align="center">
+  A webhook-based Telegram bot with a Mini App. Instant play, pick-list search, recent history, inline mode, lyrics, trending, and a library — served by one Express process, with no database.
+</p>
 
-<br />
+<p align="center">
+  <a href="https://github.com/raihan-rifat07/MusifyBot">
+    <img src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github" alt="GitHub">
+  </a>
+</p>
 
-[![Version](https://img.shields.io/badge/version-2.2.0-10131a?style=flat-square)](https://github.com/raihan-rifat07/MusifyBot/releases/tag/v2.2.0)
-[![Node](https://img.shields.io/badge/node-%3E%3D18-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
-[![Express](https://img.shields.io/badge/express-4.x-000000?style=flat-square&logo=express&logoColor=white)](https://expressjs.com)
-[![Telegram](https://img.shields.io/badge/Telegram_Bot_API-webhook-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://core.telegram.org/bots/api)
-[![Render](https://img.shields.io/badge/deploy-render-46E3B7?style=flat-square&logo=render&logoColor=white)](./render.yaml)
-[![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](./LICENSE)
+<p align="center">
+  <img src="https://img.shields.io/github/stars/raihan-rifat07/MusifyBot?style=for-the-badge&logo=github&label=Stars" alt="Stars">
+  <img src="https://img.shields.io/github/forks/raihan-rifat07/MusifyBot?style=for-the-badge&logo=github&label=Forks" alt="Forks">
+  <img src="https://img.shields.io/github/issues/raihan-rifat07/MusifyBot?style=for-the-badge&label=Issues" alt="Issues">
+  <img src="https://img.shields.io/github/last-commit/raihan-rifat07/MusifyBot?style=for-the-badge&label=Last Commit" alt="Last Commit">
+</p>
 
-[Command reference](#command-reference) · [Mini App API](#http-endpoints) · [Setup](#local-development) · [Deploy](#render-deployment) · [Troubleshooting](#troubleshooting)
+<p align="center">
+  <img src="https://img.shields.io/badge/version-2.2.0-10131a?style=flat-square" alt="Version">
+  <img src="https://img.shields.io/badge/node-%3E%3D18-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node">
+  <img src="https://img.shields.io/badge/express-4.x-000000?style=flat-square&logo=express&logoColor=white" alt="Express">
+  <img src="https://img.shields.io/badge/Telegram_Bot_API-webhook-26A5E4?style=flat-square&logo=telegram&logoColor=white" alt="Telegram Bot API">
+  <img src="https://img.shields.io/badge/deploy-render-46E3B7?style=flat-square&logo=render&logoColor=white" alt="Render">
+  <img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="License">
+</p>
 
-</div>
-
-> **Live demo:** none linked. The Render service URL for this repo (`musicapi-telegram-bot.onrender.com`) returned 404 on 2026-12-01, including `/` and `/health`, so no live demo is claimed here. Deploy it yourself with [Render deployment](#render-deployment) and the button can come back once the URL answers 200.
-
----
-
-## Table of contents
-
-| Section | What it covers |
-|:---|:---|
-| [Overview](#overview) | What MusifyBot is |
-| [Showcase](#showcase) | Mini App screenshots |
-| [Features](#features) | Bot, Mini App, docs page, reliability, admin |
-| [User experience](#user-experience) | Everyday flows and every situation |
-| [Command reference](#command-reference) | Every command and shortcut |
-| [How it works](#how-it-works) | Architecture, play flow, module map |
-| [HTTP endpoints](#http-endpoints) | Server and Mini App proxy routes |
-| [Music API contract](#music-api-contract) | The upstream API this bot expects |
-| [Configuration](#configuration) | Every environment variable |
-| [Local development](#local-development) | Run it on your machine |
-| [Render deployment](#render-deployment) | Deploy steps |
-| [Telegram setup](#telegram-setup) | BotFather steps |
-| [Admin and broadcast](#admin-and-broadcast) | Admin tools and backups |
-| [Technical internals](#technical-internals) | Limits, caches, and design decisions |
-| [Limits and honest notes](#limits-and-honest-notes) | What breaks and what is partial |
-| [Changelog](#changelog) | Version history |
-| [Roadmap](#roadmap) | What is shipped, what is next |
-| [Troubleshooting](#troubleshooting) | 17 common issues |
-| [Contributing](#contributing) | How to help |
-| [License](#license) | MIT |
+<p align="center">
+  <a href="#overview">Overview</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#command-reference">Commands</a> ·
+  <a href="#api-reference">API Reference</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#deployment">Deployment</a>
+</p>
 
 ---
 
-## Overview
+> **Live demo:** none linked. The Render service URL for this repo (`musicapi-telegram-bot.onrender.com`) returned 404 on 2026-12-01, including `/` and `/health`, and still returns 404 when re-checked on 2026-12-05 — so no live demo is claimed here. Deploy it yourself with [Render deployment](#deployment) and the button can come back once the URL answers 200.
 
-MusifyBot is a Telegram bot plus a Mini App and a public docs page, all served by one Express process on Node 18+ with no build step and no database. It talks to one music API (`MUSIC_API_BASE`, default `https://musicapiii.onrender.com`) for search, lyrics, download, trending, and recommendations, and delivers audio to the chat as a named buffer with real title, performer, and an `Artist - Title` filename.
-
-| Fact | Detail |
-|:---|:---|
-| Runtime | Node.js 18+, CommonJS, no build step |
-| State | In memory, plus one JSON file for user data (`DATA_DIR/musify-data.json`) |
-| Music source | Five endpoints of one music API — see [Music API contract](#music-api-contract) |
-| Tests | Built-in `node:test` runner, 10 test files, no test dependencies; CI on Node 18, 20, 22 |
-| Deploy target | Render (Docker or Blueprint), works on any host that runs Node and exposes HTTPS |
-
----
-
-## Showcase
+## Screenshots
 
 Mini App (v2.2.0) — soft UI with a floating glass header and floating action bar. Covers load straight from the music API; if a cover fails to load the card falls back to a letter tile.
 
@@ -76,7 +61,19 @@ Mini App (v2.2.0) — soft UI with a floating glass header and floating action b
 | Player | Similar |
 | ![Player](docs/screenshots/03-player.png) | ![Similar](docs/screenshots/04-similar.png) |
 
----
+## Overview
+
+**MusifyBot** is a Telegram bot plus a Mini App and a public docs page, all served by one Express process on Node 18+ with no build step and no database. It talks to one music API (`MUSIC_API_BASE`, default `https://musicapiii.onrender.com`) for search, lyrics, download, trending, and recommendations, and delivers audio to the chat as a named buffer with real title, performer, and an `Artist - Title` filename.
+
+### Project Highlights
+
+| Fact | Detail |
+|:---|:---|
+| Runtime | Node.js 18+, CommonJS, no build step |
+| State | In memory, plus one JSON file for user data (`DATA_DIR/musify-data.json`) |
+| Music source | Five endpoints of one music API — see [Music API contract](#music-api-contract) |
+| Tests | Built-in `node:test` runner, 10 test files, no test dependencies; CI on Node 18, 20, 22 |
+| Deploy target | Render (Docker or Blueprint), works on any host that runs Node and exposes HTTPS |
 
 ## Features
 
@@ -141,8 +138,6 @@ Mini App (v2.2.0) — soft UI with a floating glass header and floating action b
 | `/broadcast` | Preview, confirm, and stop buttons; works with text or by replying to any message to copy it; about 18 messages per second, respects Telegram 429s |
 | `/stats` | Users, activity, searches, plays, top searches, cache, and API health |
 | `/backup` and `/restore` | Send the user-data file, or restore it by sending the file back with the caption `/restore`; automatic daily backup to the first admin |
-
----
 
 ## User experience
 
@@ -216,8 +211,6 @@ Requirements:
 | Unrecognised text in a private chat | `Type play <song> to download instantly, or search <song> to see a list of matches.` |
 | Unrecognised text in a group | Nothing. The bot stays quiet |
 
----
-
 ## Command reference
 
 | Command | No-slash form | Arguments | Description |
@@ -240,9 +233,7 @@ Requirements:
 
 If you send `/play` or `/search` with no query, the bot remembers which one you meant and treats your next plain message as the query.
 
----
-
-## How it works
+## Architecture
 
 ```text
                    ┌───────────────────────┐
@@ -319,9 +310,7 @@ Every non-command text message is routed in this order: bare number → pick fro
 | Copy | `copy/messages.js`, `copy/adminMessages.js` | Every user-facing string |
 | Constants | `constants/index.js` | Callback IDs, limits, command menu, profile text |
 
----
-
-## HTTP endpoints
+## API Reference
 
 ### Server
 
@@ -364,8 +353,6 @@ curl "https://<your-service>/api/mini/search?q=shape%20of%20you" \
   -H "X-Mini-Token: <token>"
 ```
 
----
-
 ## Music API contract
 
 The ground truth this bot is built against, traced from a working reference implementation's request and response handling.
@@ -388,8 +375,6 @@ Behaviours layered on top:
 > `song.id` from the search response is assumed to be the same ID the download endpoint expects. This was traced from a working reference module and could not be verified against the live API from the build environment. If audio never arrives after you tap a result, start with [Troubleshooting #3](#troubleshooting).
 
 To point the bot at a different host, set `MUSIC_API_BASE`. It must expose the endpoints above.
-
----
 
 ## Configuration
 
@@ -426,20 +411,38 @@ Fixed limits live in `src/constants/index.js`:
 | Inline results / minimum query / cache | 20 / 2 characters / 300 s |
 | Sending-audio status refresh | every 4 s |
 
----
+## Installation
 
-## Local development
+### Requirements
 
-<details>
-<summary><b>Steps</b></summary>
+- Node.js 18+
+- npm
+- Git
 
-<br />
+### 1. Clone the Repository
 
-1. Clone the project and enter the directory.
-2. Install dependencies: `npm install`
-3. Create your environment file: `cp .env.example .env`
-4. Fill in `BOT_TOKEN`, `WEBHOOK_SECRET`, `PUBLIC_URL`, and `BOT_USERNAME`. For local testing expose the server with a tunnel such as ngrok or Cloudflare Tunnel and use its HTTPS URL as `PUBLIC_URL`.
-5. The app reads real environment variables and does not load `.env` by itself. Export them and start:
+```bash
+git clone https://github.com/raihan-rifat07/MusifyBot.git
+cd MusifyBot
+```
+
+### 2. Install Dependencies
+
+```bash
+npm install
+```
+
+### 3. Create Your Environment File
+
+```bash
+cp .env.example .env
+```
+
+Fill in `BOT_TOKEN`, `WEBHOOK_SECRET`, `PUBLIC_URL`, and `BOT_USERNAME`. For local testing expose the server with a tunnel such as ngrok or Cloudflare Tunnel and use its HTTPS URL as `PUBLIC_URL`.
+
+### 4. Start the Server
+
+The app reads real environment variables and does not load `.env` by itself. Export them and start:
 
 ```bash
 set -a && . ./.env && set +a
@@ -448,11 +451,13 @@ npm start
 
 On Node 20.6 or newer you can use `node --env-file=.env src/index.js` instead.
 
-6. Watch the log for `webhook registered at ...` and, if profile sync is on, `synced command menu`.
-7. Open the service URL in a browser for the docs page, `/app` for the Mini App, and run `curl` against the URL to see the status JSON.
-8. Message the bot: `/start`, then `play shape of you` with no slash.
+### 5. Check It Works
 
-</details>
+Watch the log for `webhook registered at ...` and, if profile sync is on, `synced command menu`.
+
+Open the service URL in a browser for the docs page, `/app` for the Mini App, and run `curl` against the URL to see the status JSON.
+
+Message the bot: `/start`, then `play shape of you` with no slash.
 
 ### Testing
 
@@ -462,9 +467,7 @@ npm test
 
 The suite uses Node's built-in runner, so there is nothing extra to install. It covers the pure libraries, configuration parsing, session state, the music API client, every user flow through a recording mock bot, the admission gate, the global cap, inline mode, the docs page template and its Mini App forwarding script, and a smoke test that loads every module and checks command patterns and route mounting. Network and Telegram are never touched — `test/support/stubs.js` intercepts `axios`, `express`, and `node-telegram-bot-api` at module load.
 
----
-
-## Render deployment
+## Deployment
 
 1. Push the project to GitHub or GitLab.
 2. In the Render dashboard choose **New** then **Blueprint** and connect the repository.
@@ -478,8 +481,6 @@ The suite uses Node's built-in runner, so there is nothing extra to install. It 
 > Render's free tier sleeps after inactivity and has limited memory. The first message after a quiet period is slow while the instance wakes, and every session, list, and recent history is lost when it restarts. Keep `MAX_CONCURRENT_DOWNLOADS` and `MAX_AUDIO_MB` modest on the free tier.
 
 The container runs as the unprivileged `node` user and only copies `src`, `public`, and the package files.
-
----
 
 ## Telegram setup
 
@@ -536,8 +537,6 @@ help - Show all commands
 start - Welcome message
 ```
 
----
-
 ## Admin and broadcast
 
 1. Find your numeric ID with @userinfobot and set `ADMIN_IDS=123456789` (several IDs separated by commas). Redeploy.
@@ -557,8 +556,6 @@ How it behaves:
 - Add a Render Disk, mount it at `/var/data`, and set `DATA_DIR=/var/data`.
 - Stay free: the bot sends you a backup file every `AUTO_BACKUP_HOURS` hours. After a deploy, send that file back to the bot with the caption `/restore`.
 
----
-
 ## Technical internals
 
 | Area | How it works |
@@ -574,13 +571,11 @@ How it behaves:
 | Content negotiation | The root route serves the docs page to browsers and status JSON to API clients, varying on `Accept` |
 | Result objects | `{ ok: false }` lets the UI say "service down" instead of "no results" |
 
----
-
 ## Limits and honest notes
 
 | Limit | Detail |
 |:---|:---|
-| No verified live deployment | The Render service URL returned 404 on 2026-12-01; verify your own deploy before sharing a demo link |
+| No verified live deployment | The Render service URL returned 404 on 2026-12-01, and still returns 404 when re-checked on 2026-12-05; verify your own deploy before sharing a demo link |
 | `song.id` assumption | Search-result IDs are assumed to match the download endpoint's IDs; see [Troubleshooting #3](#troubleshooting) if audio never arrives |
 | No `download-url` endpoint | Earlier docs listed `GET /api/mini/download-url`; it does not exist in the code — use `/api/mini/stream/<id>` with `?download=1` instead |
 | In-memory state | Sessions, lists, and recent history are lost on restart, redeploy, or free-tier sleep |
@@ -592,8 +587,6 @@ How it behaves:
 ### Responsible use
 
 Make sure your use of the music API, and of the content it serves, complies with that service's terms and with copyright law where you operate. This project relays whatever the configured API returns. Do not use the broadcast tool to message people who did not start the bot — Telegram only delivers to users who messaged the bot or opened the Mini App, and blocked users are skipped.
-
----
 
 ## Changelog
 
@@ -622,8 +615,6 @@ Search fix, trending, similar tracks, queue, and the soft UI. Mini App screensho
 - Fixed: `GET /` serving the Mini App instead of status JSON, lyrics over the message limit, `/lyrics` splitting on hyphens inside artist names, `constructor` treated as a command, the Lyrics button returning the wrong track, search failures reported as "no results", bare numbers replying in groups, the Mini App status row claiming reachability without checking, JSON/HTML downloads sent as audio, missing `.env.example` and `.gitignore`.
 - Layered source tree, non-root container user, `/health` as the Render health check, `GET /api/status` gains `version` and `upstream`.
 
----
-
 ## Roadmap
 
 | Status | Feature |
@@ -636,8 +627,6 @@ Search fix, trending, similar tracks, queue, and the soft UI. Mini App screensho
 | Not built | Telegram Stars payments — needs a payment setup in BotFather and a decision on what to charge for |
 | Not built | Synced lyrics — lyrics are plain text |
 | Not built | Database — a JSON file is fine for thousands of users; move to SQLite or Postgres beyond that |
-
----
 
 ## Troubleshooting
 
@@ -718,8 +707,12 @@ MIT. See [LICENSE](LICENSE).
 
 ---
 
-<div align="center">
-
-Built with Node.js, Express, and the Telegram Bot API.
-
-</div>
+<p align="center">
+  <strong>MusifyBot</strong>
+  <br>
+  A Telegram music bot with a Mini App — instant play, pick-list search, recent history, inline mode, lyrics, trending, and a library.
+  <br><br>
+  <a href="https://github.com/raihan-rifat07/MusifyBot">GitHub Repository</a>
+  <br>
+  <sub>Built with Node.js · Express · Telegram Bot API</sub>
+</p>
