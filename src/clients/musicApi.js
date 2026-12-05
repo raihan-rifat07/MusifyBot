@@ -55,7 +55,10 @@ function extractSongs(data) {
 
 async function search(query) {
   try {
-    const res = await http.get("/api/search", { params: { query: query } });
+    // JioSaavn-only: MusicAPI merges Spotify + Gaana by default, but
+    // /api/download 404s for sp:/ga: tracks (no downloadable stream),
+    // so only JioSaavn results are playable in the bot.
+    const res = await http.get("/api/search", { params: { query: query, source: "jiosaavn" } });
     markOk();
     return { ok: true, items: extractSongs(res.data) };
   } catch (err) {
@@ -107,6 +110,19 @@ async function lyrics(artistName, title) {
     const data = res.data;
     if (data && typeof data.lyrics === "string" && data.lyrics.trim().length > 0) {
       return data.lyrics;
+    }
+    // MusicAPI /api/lyrics returns {success, synced: [{t, text}], plain} —
+    // no `lyrics` field. Prefer the plain text, else join the synced lines.
+    if (data && typeof data.plain === "string" && data.plain.trim().length > 0) {
+      return data.plain;
+    }
+    if (data && Array.isArray(data.synced) && data.synced.length > 0) {
+      const text = data.synced.map(function (line) {
+        return line && line.text ? line.text : "";
+      }).filter(Boolean).join("\n");
+      if (text.trim().length > 0) {
+        return text;
+      }
     }
     return null;
   } catch (err) {

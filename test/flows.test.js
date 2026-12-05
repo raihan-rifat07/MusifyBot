@@ -371,3 +371,23 @@ test("start greets by first name and help lists the inline hint", async function
   assert.match(help, /\/recent/);
   assert.match(help, /@MusifyTestBot/);
 });
+
+test("lyrics fall back to the plain text MusicAPI returns (no lyrics field)", async function () {
+  reset({ lyrics: async function () {
+    return { data: { success: true, synced: [], plain: "plain line one\nplain line two", provider: "LiriQo", syncLevel: "plain", source: "liriqo" } };
+  } });
+  const bot = createMockBot();
+  await commands.handleLyrics(bot, privateMsg(13, "/lyrics"), "Ed Sheeran - Perfect");
+  const messages = textsOf(bot, "sendMessage");
+  assert.ok(messages.some(function (m) { return m.indexOf("plain line one") !== -1; }));
+});
+
+test("lyrics fall back to joining synced lines when plain text is empty", async function () {
+  reset({ lyrics: async function () {
+    return { data: { success: true, synced: [{ t: 0, text: "synced one" }, { t: 2, text: "synced two" }], plain: "", provider: "LiriQo", syncLevel: "line", source: "liriqo" } };
+  } });
+  const bot = createMockBot();
+  await commands.handleLyrics(bot, privateMsg(13, "/lyrics"), "Ed Sheeran - Perfect");
+  const messages = textsOf(bot, "sendMessage");
+  assert.ok(messages.some(function (m) { return m.indexOf("synced one") !== -1 && m.indexOf("synced two") !== -1; }));
+});
