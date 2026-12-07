@@ -33,7 +33,7 @@
   <img src="https://img.shields.io/badge/express-4.x-000000?style=flat-square&logo=express&logoColor=white" alt="Express">
   <img src="https://img.shields.io/badge/Telegram_Bot_API-webhook-26A5E4?style=flat-square&logo=telegram&logoColor=white" alt="Telegram Bot API">
   <img src="https://img.shields.io/badge/deploy-render-46E3B7?style=flat-square&logo=render&logoColor=white" alt="Render">
-  <img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="License">
+  <img src="https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square" alt="License">
 </p>
 
 <p align="center">
@@ -714,8 +714,8 @@ That JSON (`status`, `bot`, `version`, `time`) is the status endpoint at `/`, me
 ---
 
 ## License
-
-MIT. See [LICENSE](LICENSE).
+Copyright (C) 2026 Raihan A. (raihan-rifat07).
+Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0). See LICENSE for the full text.
 
 ---
 
