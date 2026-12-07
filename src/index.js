@@ -7,6 +7,7 @@ const createApp = require("./app");
 const path = require("path");
 const sessions = require("./state/sessions");
 const users = require("./state/users");
+const mongoStore = require("./state/mongoStore");
 const admin = require("./handlers/commands/admin");
 
 async function registerWebhook(bot) {
@@ -64,6 +65,7 @@ function installShutdown(server) {
     console.log("[musicbot] " + signal + " received, shutting down");
     sessions.stopPruner();
     users.flush();
+    mongoStore.close().catch(function () {});
     const forceExit = setTimeout(function () {
       process.exit(1);
     }, 10000);
@@ -109,6 +111,36 @@ async function bootstrap() {
 
   users.init(path.join(config.dataDir, "musify-data.json"));
   console.log("[musicbot] user store ready, " + users.userCount() + " users loaded");
+
+  // Queue + playlist persistence (fail-open: off when MONGODB_URI is unset).
+  await mongoStore.init();
+  if (mongoStore.isEnabled()) {
+    const savedQueues = await mongoStore.loadAllQueues();
+    savedQueues.forEach(function (doc) {
+      // Mongo stores _id as a string; sessions are keyed by numeric chat id.
+      const chatId = /^-?\d+$/.test(String(doc._id)) ? parseInt(doc._id, 10) : doc._id;
+      sessions.restoreQueue(chatId, doc.queue, doc.loop);
+    });
+    if (savedQueues.length > 0) {
+      console.log("[musicbot] restored " + savedQueues.length + " queues from MongoDB");
+    }
+    const savedPlaylists = await mongoStore.loadAllPlaylists();
+    savedPlaylists.forEach(function (doc) {
+      users.mergePlaylists(doc._id, doc.playlists);
+    });
+    if (savedPlaylists.length > 0) {
+      console.log("[musicbot] restored " + savedPlaylists.length + " playlists from MongoDB");
+    }
+    sessions.setPersistHook(function (chatId, kind) {
+      if (kind === "remove") {
+        return mongoStore.deleteQueue(chatId);
+      }
+      return mongoStore.saveQueue(chatId, {
+        queue: sessions.getQueue(chatId),
+        loop: sessions.getLoopState(chatId)
+      });
+    });
+  }
 
   const bot = createBot();
   const app = createApp(bot);

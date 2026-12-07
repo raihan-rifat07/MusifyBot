@@ -56,6 +56,8 @@ const config = {
   syncBotProfile: readBool("SYNC_BOT_PROFILE", true),
   adminIds: readIdList("ADMIN_IDS"),
   dataDir: process.env.DATA_DIR || path.join(process.cwd(), "data"),
+  mongoUri: process.env.MONGODB_URI || "",
+  mongoDb: (process.env.MONGODB_DB || "musifybot").trim() || "musifybot",
   miniRequireAuth: readBool("MINI_REQUIRE_AUTH", true),
   miniAppShortName: (process.env.MINI_APP_SHORT_NAME || "").replace(/[^A-Za-z0-9_]/g, ""),
   autoBackupHours: Math.max(0, readInt("AUTO_BACKUP_HOURS", 24)),

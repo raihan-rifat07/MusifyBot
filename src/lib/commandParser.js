@@ -15,6 +15,8 @@ const BARE_WORD_TO_INTENT = new Map([
   ["history", constants.INTENT.RECENT],
   ["trending", constants.INTENT.TRENDING],
   ["queue", constants.INTENT.QUEUE],
+  ["shuffle", constants.INTENT.SHUFFLE],
+  ["loop", constants.INTENT.LOOP],
   ["skip", constants.INTENT.SKIP],
   ["next", constants.INTENT.SKIP],
   ["stop", constants.INTENT.STOP],

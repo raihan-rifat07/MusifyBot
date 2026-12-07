@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  A webhook-based Telegram bot with a Mini App. Instant play, pick-list search, recent history, inline mode, lyrics, trending, and a library — served by one Express process, with no database.
+  A webhook-based Telegram bot with a Mini App. Instant play, pick-list search, recent history, inline mode, lyrics, trending, and a library — served by one Express process, with optional MongoDB persistence for queues and playlists.
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.2.0-10131a?style=flat-square" alt="Version">
+  <img src="https://img.shields.io/badge/version-2.2.1-10131a?style=flat-square" alt="Version">
   <img src="https://img.shields.io/badge/node-%3E%3D18-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node">
   <img src="https://img.shields.io/badge/express-4.x-000000?style=flat-square&logo=express&logoColor=white" alt="Express">
   <img src="https://img.shields.io/badge/Telegram_Bot_API-webhook-26A5E4?style=flat-square&logo=telegram&logoColor=white" alt="Telegram Bot API">
@@ -63,16 +63,16 @@ Mini App (v2.2.0) — soft UI with a floating glass header and floating action b
 
 ## Overview
 
-**MusifyBot** is a Telegram bot plus a Mini App and a public docs page, all served by one Express process on Node 18+ with no build step and no database. It talks to one music API (`MUSIC_API_BASE`, default `https://musicapi-raihanrifat007.vercel.app`) for search, lyrics, download, trending, and recommendations, and delivers audio to the chat as a named buffer with real title, performer, and an `Artist - Title` filename.
+**MusifyBot** is a Telegram bot plus a Mini App and a public docs page, all served by one Express process on Node 18+ with no build step and an optional MongoDB for queue/playlist persistence. It talks to one music API (`MUSIC_API_BASE`, default `https://musicapi-raihanrifat007.vercel.app`) for search, lyrics, download, trending, and recommendations, and delivers audio to the chat as a named buffer with real title, performer, and an `Artist - Title` filename.
 
 ### Project Highlights
 
 | Fact | Detail |
 |:---|:---|
 | Runtime | Node.js 18+, CommonJS, no build step |
-| State | In memory, plus one JSON file for user data (`DATA_DIR/musify-data.json`) |
+| State | In memory, plus one JSON file for user data (`DATA_DIR/musify-data.json`); queues and saved playlists also persist to MongoDB when `MONGODB_URI` is set, and are restored on startup |
 | Music source | Five endpoints of one music API — see [Music API contract](#music-api-contract) |
-| Tests | Built-in `node:test` runner, 10 test files, no test dependencies; CI on Node 18, 20, 22 |
+| Tests | Built-in `node:test` runner, 19 test files, no test dependencies; CI on Node 18, 20, 22 |
 | Deploy target | Render (Docker or Blueprint), works on any host that runs Node and exposes HTTPS |
 
 ## Features
@@ -88,6 +88,8 @@ Mini App (v2.2.0) — soft UI with a floating glass header and floating action b
 | Trending | `/trending` — today's tracks from the API's discover feed |
 | Similar tracks | A Similar button under every sent track, powered by the API's recommendations |
 | Up Next queue | A second pick queues instead of being refused; `/queue`, `/skip`, `/stop` |
+| Shuffle & loop | `/shuffle` mixes Up Next; `/loop off | track [n] | queue [n]` repeats one track or the whole queue (`n` = times, leave out to repeat until changed) |
+| Provider links | Apple Music, Spotify and SoundCloud links answer "not supported yet" until the music API can resolve them |
 | Inline mode | Type the bot's username and a song in any chat — up to 20 audio results |
 | Lyrics | `/lyrics <artist> - <title>` or the Lyrics button under a track, resolved for the message you tapped |
 | Typo tolerance | `plya`, `serach`, `fnid` still work, with a visible notice; ordinary words are never rewritten |
@@ -221,6 +223,8 @@ Requirements:
 | `/search` | `search`, `find` | `<query>` | Show a pick-list |
 | `/trending` | — | — | Today's trending tracks |
 | `/queue` | — | — | Show your Up Next queue |
+| `/shuffle` | `shuffle` | — | Mix up your Up Next queue |
+| `/loop` | `loop` | `off | track [n] | queue [n]` | Repeat one track or the whole queue |
 | `/skip` | — | — | Skip to the next queued track |
 | `/stop` | — | — | Clear the queue |
 | `/recent` | `recent`, `history` | — | Replay recently played tracks |
@@ -394,6 +398,8 @@ To point the bot at a different host, set `MUSIC_API_BASE`. It must expose the e
 | `SYNC_BOT_PROFILE` | No | `true` | Register command menu and descriptions on startup |
 | `ADMIN_IDS` | For admin tools | none | Comma separated Telegram user IDs allowed to use `/broadcast`, `/stats`, `/backup`, `/restore`. Get yours from @userinfobot |
 | `DATA_DIR` | No | `./data` | Folder for `musify-data.json` (users, library, shares, stats) |
+| `MONGODB_URI` | No | none | Direct MongoDB connection string for queue + playlist persistence. Leave empty for in-memory only; set it in the Render dashboard (not YUKI-MONGODB) |
+| `MONGODB_DB` | No | `musifybot` | MongoDB database name |
 | `MINI_REQUIRE_AUTH` | No | `true` | Require Telegram login for the Mini App API |
 | `AUTO_BACKUP_HOURS` | No | `24` | Send a backup file to the first admin every N hours, `0` disables |
 
@@ -551,8 +557,9 @@ How it behaves:
 - Sends about 18 messages per second and waits when Telegram asks for it (HTTP 429).
 - Only one broadcast runs at a time.
 
-**Keeping data on the free Render plan.** The user list lives in `DATA_DIR/musify-data.json`, and Render's free disk is wiped on every deploy. Two options:
+**Keeping data on the free Render plan.** The user list lives in `DATA_DIR/musify-data.json`, and Render's free disk is wiped on every deploy. Three options:
 
+- Set `MONGODB_URI` in the Render dashboard: queues and saved playlists persist in MongoDB and are restored on startup, even after a deploy or restart. Without it the bot runs in-memory only and queues are lost on restart.
 - Add a Render Disk, mount it at `/var/data`, and set `DATA_DIR=/var/data`.
 - Stay free: the bot sends you a backup file every `AUTO_BACKUP_HOURS` hours. After a deploy, send that file back to the bot with the caption `/restore`.
 
@@ -578,7 +585,7 @@ How it behaves:
 | No verified live deployment | The Render service URL returned 404 on 2026-12-01, and still returns 404 when re-checked on 2026-12-05; verify your own deploy before sharing a demo link |
 | `song.id` assumption | Search-result IDs are assumed to match the download endpoint's IDs; see [Troubleshooting #3](#troubleshooting) if audio never arrives |
 | No `download-url` endpoint | Earlier docs listed `GET /api/mini/download-url`; it does not exist in the code — use `/api/mini/stream/<id>` with `?download=1` instead |
-| In-memory state | Sessions, lists, and recent history are lost on restart, redeploy, or free-tier sleep |
+| In-memory state | Sessions, lists, and recent history are lost on restart, redeploy, or free-tier sleep — except queues and saved playlists, which persist when `MONGODB_URI` is set |
 | Inline mode is best effort | Telegram fetches inline audio itself, with its own time and size limits; normal chat delivery is the reliable path |
 | Audio quality | The music API website offers 320, 160, 96, 48, and 12 kbps, but the parameter name of that option is not known to the bot |
 | Lyrics are plain text | No synced lyrics |
@@ -589,6 +596,10 @@ How it behaves:
 Make sure your use of the music API, and of the content it serves, complies with that service's terms and with copyright law where you operate. This project relays whatever the configured API returns. Do not use the broadcast tool to message people who did not start the bot — Telegram only delivers to users who messaged the bot or opened the Mini App, and blocked users are skipped.
 
 ## Changelog
+
+### 2.2.1
+
+Shuffle and loop (`/shuffle`, `/loop`), MongoDB persistence for queues and saved playlists (`MONGODB_URI`, fail-open to in-memory), and an "unsupported yet" reply for Apple Music, Spotify and SoundCloud links until the music API can resolve them. Search is JioSaavn-only and lyrics read the plain/synced fields; the bot now points at the working Vercel MusicAPI.
 
 ### 2.2.0
 
@@ -622,11 +633,12 @@ Search fix, trending, similar tracks, queue, and the soft UI. Mini App screensho
 | Shipped | Instant play, pick-list search, recent history, inline mode |
 | Shipped | Mini App with library, send to chat, `initData` auth |
 | Shipped | Admin broadcast, stats, backup and restore |
+| Shipped (optional) | MongoDB queue/playlist persistence — set `MONGODB_URI` and queues plus saved playlists survive restarts; without it the bot runs in-memory only |
 | Not built | Audio quality selector — the music API offers 320/160/96/48/12 kbps, but the parameter name is not known to the bot; one line in `musicApi.buildDownloadUrl` adds it once known |
 | Not built | Disk cache for audio — the stream cache is memory only, so it empties on restart |
 | Not built | Telegram Stars payments — needs a payment setup in BotFather and a decision on what to charge for |
 | Not built | Synced lyrics — lyrics are plain text |
-| Not built | Database — a JSON file is fine for thousands of users; move to SQLite or Postgres beyond that |
+| Not built | Full database for users/history — user data is still a JSON file; only queues and saved playlists use MongoDB so far |
 
 ## Troubleshooting
 
@@ -655,7 +667,7 @@ Lower `COOLDOWN_MS`, or set it to `0` to disable the cooldown.
 The global cap was reached. Raise `MAX_CONCURRENT_DOWNLOADS` if your host has memory to spare. On Render's free tier keep it low.
 
 **8. Recent history or lists disappeared**
-State is in memory. A restart, a redeploy, a free-tier sleep, or 24 hours of inactivity clears it. Persistent history is on the [Roadmap](#roadmap).
+State is in memory. A restart, a redeploy, a free-tier sleep, or 24 hours of inactivity clears it. Queues and saved playlists survive restarts when `MONGODB_URI` is set; persistent history for the rest is on the [Roadmap](#roadmap).
 
 **9. Profile sync logs "could not sync" or "is not available in this library version"**
 The call is best effort and the bot works without it. Set the texts manually in BotFather using [Telegram setup](#telegram-setup), and set `SYNC_BOT_PROFILE=false` to silence the log.

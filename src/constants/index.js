@@ -17,6 +17,8 @@ const INTENT = Object.freeze({
   TRENDING: "trending",
   SIMILAR: "similar",
   QUEUE: "queue",
+  SHUFFLE: "shuffle",
+  LOOP: "loop",
   SKIP: "skip",
   STOP: "stop",
   PING: "ping"
@@ -57,6 +59,8 @@ const BOT_COMMANDS = Object.freeze([
   { command: "search", description: "Pick from a list of results" },
   { command: "trending", description: "Today's trending tracks" },
   { command: "queue", description: "Show your Up Next queue" },
+  { command: "shuffle", description: "Mix up your Up Next queue" },
+  { command: "loop", description: "Repeat one track or the whole queue" },
   { command: "skip", description: "Skip to the next queued track" },
   { command: "stop", description: "Clear the queue" },
   { command: "ping", description: "Check the bot's latency and status" },

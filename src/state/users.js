@@ -4,6 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const librarySanitizer = require("../lib/library");
+const mongoStore = require("./mongoStore");
 
 const DAY_MS = 86400000;
 const MAX_QUERIES = 500;
@@ -183,6 +184,22 @@ function setLibrary(userId, raw) {
   const clean = librarySanitizer.sanitizeLibrary(raw);
   data.library[String(userId)] = clean;
   scheduleSave();
+  // Mirror user-saved playlists to Mongo when persistence is on (fail-open).
+  mongoStore.savePlaylists(userId, clean.playlists).catch(function () {});
+  return clean;
+}
+
+// Merge Mongo-persisted playlists into the file store at startup, keeping
+// the file store's likes/history. Used only by the bootstrap restore.
+function mergePlaylists(userId, playlists) {
+  const current = getLibrary(userId);
+  const clean = librarySanitizer.sanitizeLibrary({
+    likes: current.likes,
+    history: current.history,
+    playlists: playlists
+  });
+  data.library[String(userId)] = clean;
+  scheduleSave();
   return clean;
 }
 
@@ -253,6 +270,7 @@ module.exports = {
   topQueries,
   getLibrary,
   setLibrary,
+  mergePlaylists,
   createShare,
   getShare,
   exportJson,

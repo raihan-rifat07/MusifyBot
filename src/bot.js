@@ -60,6 +60,14 @@ function createBot() {
     return commands.handlePing(bot, msg);
   }));
 
+  bot.onText(/^\/shuffle(?:@\S+)?\s*$/, guard(function (msg) {
+    return commands.handleShuffle(bot, msg);
+  }));
+
+  bot.onText(/^\/loop(?:@\S+)?(?:\s+([\s\S]+))?$/, guard(function (msg, match) {
+    return commands.handleLoop(bot, msg, queryFrom(match));
+  }));
+
   bot.onText(/^\/lyrics(?:@\S+)?(?:\s+([\s\S]+))?$/, guard(function (msg, match) {
     return commands.handleLyrics(bot, msg, queryFrom(match));
   }));

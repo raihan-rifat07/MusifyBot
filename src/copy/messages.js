@@ -12,6 +12,8 @@ function welcome(firstName) {
     "🔍 search shape of you or find shape of you — shows a pick-list",
     "🔥 trending — today's trending tracks",
     "🎵 queue — your Up Next list",
+    "🔀 shuffle — mix up your Up Next queue",
+    "🔁 loop — repeat one track or the whole queue",
     "🕘 recent — replay something you played before",
     "",
     "📋 Use /help to see all commands",
@@ -28,6 +30,8 @@ function help(botUsername) {
     "🔍 /search <song name> — Shows a list of results to pick from",
     "🔥 /trending — Today's trending tracks",
     "🎵 /queue — Your Up Next list (add with /play, skip with /skip)",
+    "🔀 /shuffle — Mix up your Up Next queue",
+    "🔁 /loop off | track [n] | queue [n] — Repeat one track or the whole queue (n = times, leave out to repeat until changed)",
     "⏭ /skip — Play the next queued track",
     "⏹ /stop — Clear the queue",
     "📶 /ping — Bot + music API status",
@@ -42,6 +46,7 @@ function help(botUsername) {
     "search <song> or find <song> — same as /search",
     "trending — same as /trending",
     "queue — same as /queue",
+    "shuffle — same as /shuffle",
     "skip or next — same as /skip",
     "recent or history — same as /recent"
   ];
@@ -165,6 +170,42 @@ function queueCleared() {
   return "⏹ Queue cleared.";
 }
 
+function shuffleDone(count) {
+  const label = count === 1 ? "1 track" : count + " tracks";
+  return "🔀 Shuffled " + label + " in your Up Next queue.\nUse /queue to see the new order.";
+}
+
+function shuffleEmpty() {
+  return "🔀 Nothing to shuffle — your Up Next queue is empty.\n\nUse /play <song> to add tracks first.";
+}
+
+function loopStatus(mode, remaining) {
+  if (mode === "off") {
+    return "🔁 Loop is off.\n\n/loop track — repeat the current track\n/loop queue — repeat the whole queue\nAdd a number to stop after that many plays, like /loop track 3.";
+  }
+  const what = mode === "track" ? "the current track" : "the whole queue";
+  const unit = mode === "track" ? "play" : "cycle";
+  const count = remaining === null ? "until you change it" : remaining + " " + unit + (remaining === 1 ? " left" : "s left");
+  return "🔁 Looping " + what + " — " + count + ".\n\n/loop off — stop looping";
+}
+
+function loopSet(mode, remaining) {
+  if (mode === "off") {
+    return "🔁 Loop off.";
+  }
+  const what = mode === "track" ? "the current track" : "the whole queue";
+  const count = remaining === null ? "until you change it" : remaining + (remaining === 1 ? " time" : " times");
+  return "🔁 Looping " + what + " — " + count + ".";
+}
+
+function loopInvalid() {
+  return "Use it like this:\n/loop off — stop looping\n/loop track — repeat the current track\n/loop queue — repeat the whole queue\n\nAdd a number for a limit, like /loop track 3.";
+}
+
+function unsupportedProvider(provider) {
+  return "⚠️ " + provider + " links aren't supported yet — the music service can't resolve them right now.\n\nSend a song name instead, like: play shape of you";
+}
+
 function pingResult(botMs, apiStatus) {
   return "📶 Pong!\nBot: " + botMs + "ms\nMusic API: " + apiStatus;
 }
@@ -222,6 +263,12 @@ module.exports = {
   queued,
   queueEmpty,
   queueCleared,
+  shuffleDone,
+  shuffleEmpty,
+  loopStatus,
+  loopSet,
+  loopInvalid,
+  unsupportedProvider,
   pingResult,
   audioUnavailable,
   lyricsHeader,

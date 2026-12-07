@@ -75,6 +75,7 @@ const modules = [
   "../src/lib/track",
   "../src/lib/ttlCache",
   "../src/lib/typoTolerance",
+  "../src/lib/providerLinks",
   "../src/services/catalog",
   "../src/services/docsPage",
   "../src/services/listing",
@@ -83,6 +84,7 @@ const modules = [
   "../src/services/streamCache",
   "../src/services/broadcast",
   "../src/state/users",
+  "../src/state/mongoStore",
   "../src/copy/adminMessages",
   "../src/handlers/commands/admin",
   "../src/state/sessions",
@@ -110,7 +112,7 @@ test("the bot registers every command, message, callback and inline handler", fu
   const createBot = require("../src/bot");
   const bot = createBot();
   assert.equal(bot.options.webHook, false);
-  assert.equal(registrations.onText.length, 12);
+  assert.equal(registrations.onText.length, 14);
   const events = registrations.on.map(function (entry) {
     return entry.event;
   });
@@ -138,6 +140,13 @@ test("command patterns match exactly the intended messages", function () {
   assert.equal(matching("/recent"), 1);
   assert.equal(matching("/trending"), 1);
   assert.equal(matching("/queue"), 1);
+  assert.equal(matching("/shuffle"), 1);
+  assert.equal(matching("/shuffle@MyBot"), 1);
+  assert.equal(matching("/loop"), 1);
+  assert.equal(matching("/loop track 3"), 1);
+  assert.equal(matching("/loop queue"), 1);
+  assert.equal(matching("/shufflex"), 0);
+  assert.equal(matching("/loopx"), 0);
   assert.equal(matching("/skip"), 1);
   assert.equal(matching("/next"), 1);
   assert.equal(matching("/stop"), 1);

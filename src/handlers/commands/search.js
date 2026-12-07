@@ -4,6 +4,7 @@ const constants = require("../../constants");
 const messages = require("../../copy/messages");
 const catalog = require("../../services/catalog");
 const listing = require("../../services/listing");
+const providerLinks = require("../../lib/providerLinks");
 const sessions = require("../../state/sessions");
 
 async function editSafely(bot, chatId, messageId, text) {
@@ -26,6 +27,17 @@ async function handleSearch(bot, msg, query) {
     return;
   }
   sessions.setAwaitingIntent(chatId, null);
+
+  // Apple/Spotify/SoundCloud links need a MusicAPI resolver first.
+  const provider = providerLinks.detectProviderLink(query);
+  if (provider) {
+    try {
+      await bot.sendMessage(chatId, messages.unsupportedProvider(provider));
+    } catch (err) {
+      console.error("[musicbot] handleSearch provider reply failed", err.message);
+    }
+    return;
+  }
 
   let searchingMessage;
   try {

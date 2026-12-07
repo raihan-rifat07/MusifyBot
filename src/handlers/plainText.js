@@ -74,6 +74,14 @@ async function handlePlainMessage(bot, msg) {
       await commands.handleQueue(bot, msg);
       return;
     }
+    if (bare === constants.INTENT.SHUFFLE) {
+      await commands.handleShuffle(bot, msg);
+      return;
+    }
+    if (bare === constants.INTENT.LOOP) {
+      await commands.handleLoop(bot, msg, "");
+      return;
+    }
     if (bare === constants.INTENT.SKIP) {
       await commands.handleSkip(bot, msg);
       return;

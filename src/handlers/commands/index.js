@@ -19,6 +19,8 @@ module.exports = {
   handleLyrics: lyrics.handleLyrics,
   handleTrending: trending.handleTrending,
   handleQueue: queue.handleQueue,
+  handleShuffle: queue.handleShuffle,
+  handleLoop: queue.handleLoop,
   handleSkip: queue.handleSkip,
   handleStop: queue.handleStop,
   handlePing: queue.handlePing,

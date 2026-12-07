@@ -4,6 +4,7 @@ const constants = require("../../constants");
 const messages = require("../../copy/messages");
 const catalog = require("../../services/catalog");
 const playback = require("../../services/playback");
+const providerLinks = require("../../lib/providerLinks");
 const sessions = require("../../state/sessions");
 
 async function handlePlay(bot, msg, query) {
@@ -15,6 +16,13 @@ async function handlePlay(bot, msg, query) {
       return;
     }
     sessions.setAwaitingIntent(chatId, null);
+
+    // Apple/Spotify/SoundCloud links need a MusicAPI resolver first.
+    const provider = providerLinks.detectProviderLink(query);
+    if (provider) {
+      await bot.sendMessage(chatId, messages.unsupportedProvider(provider));
+      return;
+    }
 
     const gate = playback.evaluateGate(chatId);
     if (!gate.ok) {

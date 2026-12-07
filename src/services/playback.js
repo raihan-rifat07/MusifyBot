@@ -130,8 +130,18 @@ async function playTrack(bot, chatId, item) {
     activeDownloads -= 1;
     sessions.unlock(chatId);
   }
-  // Up Next: keep going through the queue on its own.
-  const next = sessions.shiftQueue(chatId);
+  // Up Next / loop: keep going through the queue on its own.
+  const loop = sessions.getLoop(chatId);
+  if (loop.mode === "track" && sessions.consumeLoopReplay(chatId)) {
+    playTrack(bot, chatId, track).catch(function (err) {
+      console.error("[musicbot] looped playback failed", err.message);
+    });
+    return;
+  }
+  let next = sessions.shiftQueue(chatId);
+  if (!next && loop.mode === "queue" && sessions.refillLoopQueue(chatId)) {
+    next = sessions.shiftQueue(chatId);
+  }
   if (next) {
     playTrack(bot, chatId, next).catch(function (err) {
       console.error("[musicbot] queued playback failed", err.message);
