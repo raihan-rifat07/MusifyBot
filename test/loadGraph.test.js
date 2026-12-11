@@ -30,6 +30,7 @@ class FakeTelegramBot {
 function fakeExpress() {
   const app = {
     disable: function () {},
+    set: function () {},
     use: function () {
       const args = Array.prototype.slice.call(arguments);
       useCalls.push(args);

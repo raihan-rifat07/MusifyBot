@@ -1,6 +1,7 @@
 "use strict";
 
 const path = require("path");
+const crypto = require("crypto");
 const constants = require("./constants");
 
 function readInt(name, fallback) {
@@ -43,7 +44,14 @@ function readPath(name, fallback) {
 const config = {
   botToken: process.env.BOT_TOKEN || "",
   botUsername: (process.env.BOT_USERNAME || "").replace(/^@/, ""),
-  webhookSecret: process.env.WEBHOOK_SECRET || "changeme",
+  // Never fall back to a guessable secret: anyone who knows the webhook
+  // path can POST forged Telegram updates (fake /start, admin commands).
+  // Unset/short/"changeme" -> random per-boot secret; registerWebhook()
+  // publishes it to Telegram, so the bot still works with zero config.
+  webhookSecret: (function () {
+    const raw = (process.env.WEBHOOK_SECRET || "").trim();
+    return raw.length >= 16 && raw !== "changeme" ? raw : crypto.randomBytes(24).toString("hex");
+  })(),
   publicUrl: trimTrailingSlashes(process.env.PUBLIC_URL || ""),
   port: readInt("PORT", 10000),
   miniAppPath: readPath("MINI_APP_PATH", "/app"),

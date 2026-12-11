@@ -385,7 +385,7 @@ To point the bot at a different host, set `MUSIC_API_BASE`. It must expose the e
 | Variable | Required | Default | Description |
 |:---|:---|:---|:---|
 | `BOT_TOKEN` | Yes | none | Token from BotFather |
-| `WEBHOOK_SECRET` | Yes | `changeme` | Secret path segment of the webhook URL. Change it |
+| `WEBHOOK_SECRET` | Recommended | random per boot | Secret path segment of the webhook URL, also sent to Telegram as `secret_token` and verified on every update. If unset, shorter than 16 chars, or `changeme`, a random secret is generated at boot (webhook re-registers automatically) |
 | `PUBLIC_URL` | Yes | none | Public HTTPS base URL, no trailing slash |
 | `BOT_USERNAME` | Recommended | none | Username with or without `@`. Used for the inline hint and status |
 | `PORT` | No | `10000` | Listening port |

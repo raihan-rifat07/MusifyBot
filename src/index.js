@@ -17,8 +17,9 @@ async function registerWebhook(bot) {
   }
   try {
     const webhookUrl = config.publicUrl + config.webhookPath;
-    await bot.setWebHook(webhookUrl, { max_connections: 40, drop_pending_updates: true });
-    console.log("[musicbot] webhook registered at " + webhookUrl);
+    await bot.setWebHook(webhookUrl, { max_connections: 40, drop_pending_updates: true, secret_token: config.webhookSecret });
+    // Do not log the full URL: it contains the webhook secret.
+    console.log("[musicbot] webhook registered at " + config.publicUrl + config.webhookPrefix + "/<secret>");
     console.log("[musicbot-mini] mini app available at " + config.publicUrl + config.miniAppPath);
     console.log("[musicbot-docs] docs page available at " + config.publicUrl + config.docsPath);
   } catch (err) {

@@ -13,7 +13,8 @@ const KEYS = [
   "COOLDOWN_MS",
   "MAX_CONCURRENT_DOWNLOADS",
   "MAX_AUDIO_MB",
-  "SYNC_BOT_PROFILE"
+  "SYNC_BOT_PROFILE",
+  "WEBHOOK_SECRET"
 ];
 
 function loadConfig(env) {
@@ -50,7 +51,9 @@ test("defaults apply when nothing is set", function () {
   assert.equal(config.maxConcurrentDownloads, 3);
   assert.equal(config.maxAudioBytes, 20 * 1048576);
   assert.equal(config.syncBotProfile, true);
-  assert.equal(config.webhookPath, "/webhook/changeme");
+  // No guessable default secret: unset env -> random per-boot secret.
+  assert.match(config.webhookPath, /^\/webhook\/[0-9a-f]{48}$/);
+  assert.notEqual(loadConfig({}).webhookSecret, config.webhookSecret);
 });
 
 test("route paths accept simple values and drop trailing slashes", function () {
